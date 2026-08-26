@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BUG WARS — Extermination Contract</title>
+<style>
+  :root{
+    --haz-yellow:#f5c518; --haz-black:#141210; --chem-green:#7CFC00;
+    --shield-blue:#3fa9ff; --hp-green:#57d955; --danger:#ff4d3d;
+    --panel:rgba(16,14,12,0.82);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b0a08;
+    font-family:"Arial Narrow",Arial,Helvetica,sans-serif;color:#eee;}
+  canvas{display:block;cursor:none;}
+  .stencil{font-weight:bold;letter-spacing:0.18em;text-transform:uppercase;}
+  #hud{position:fixed;inset:0;pointer-events:none;display:none;}
+  .hazbar{position:fixed;left:0;right:0;height:8px;
+    background:repeating-linear-gradient(45deg,var(--haz-yellow) 0 14px,var(--haz-black) 14px 28px);}
+  #hazTop{top:0;} #hazBot{bottom:0;}
+  #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:22px;height:22px;pointer-events:none;}
+  #crosshair::before,#crosshair::after{content:"";position:absolute;background:var(--chem-green);}
+  #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
+  #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
+  #hitmarker{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);
+    width:26px;height:26px;border:2px solid #fff;opacity:0;pointer-events:none;}
+  #vitals{position:fixed;left:24px;bottom:28px;width:300px;}
+  .barwrap{background:#000a;border:1px solid #444;height:16px;margin-top:6px;position:relative;}
+  .barfill{height:100%;transition:width .12s;}
+  #hpFill{background:var(--hp-green);width:100%;}
+  #shFill{background:var(--shield-blue);width:100%;}
+  .barlabel{position:absolute;right:6px;top:0;font-size:11px;line-height:16px;color:#fff;
+    letter-spacing:.1em;text-shadow:0 1px 2px #000;}
+  #weaponPanel{position:fixed;right:24px;bottom:28px;text-align:right;}
+  #weaponName{font-size:20px;color:var(--haz-yellow);}
+  #ammo{font-size:34px;font-weight:bold;letter-spacing:.08em;}
+  #ammo small{font-size:16px;color:#999;}
+  #slots{margin-top:6px;font-size:11px;color:#888;letter-spacing:.15em;}
+  #slots b{color:var(--chem-green);}
+  #objective{position:fixed;top:26px;left:24px;background:var(--panel);
+    border-left:4px solid var(--haz-yellow);padding:10px 14px;max-width:330px;}
+  #objective h3{font-size:12px;color:var(--haz-yellow);letter-spacing:.2em;}
+  #objText{font-size:13px;margin-top:4px;color:#ddd;}
+  #hiveWrap{margin-top:8px;}
+  #hiveWrap .barwrap{border-color:#7a4a12;}
+  #hiveFill{background:#ff8c1a;width:100%;}
+  #coins{position:fixed;top:26px;right:24px;background:var(--panel);
+    border-right:4px solid var(--haz-yellow);padding:10px 16px;font-size:20px;color:var(--haz-yellow);}
+  #coins small{display:block;font-size:10px;color:#999;letter-spacing:.2em;}
+  #kills{position:fixed;top:108px;right:24px;background:var(--panel);
+    border-right:4px solid var(--chem-green);padding:10px 16px;font-size:20px;color:var(--chem-green);}
+  #kills small{display:block;font-size:10px;color:#999;letter-spacing:.2em;}
+  #limbs{position:fixed;left:24px;bottom:110px;font-size:11px;color:var(--chem-green);letter-spacing:.1em;}
+  #limbs div{margin-top:3px;}
+  #bossWrap{position:fixed;top:70px;left:50%;transform:translateX(-50%);width:min(560px,70vw);display:none;text-align:center;}
+  #bossName{color:var(--danger);font-size:16px;letter-spacing:.25em;margin-bottom:4px;text-shadow:0 0 8px #ff000088;}
+  #bossFill{background:var(--danger);width:100%;}
+  #feed{position:fixed;right:24px;top:192px;text-align:right;font-size:12px;color:#bbb;}
+  #feed div{margin-top:3px;opacity:.9;}
+  #vignette{position:fixed;inset:0;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(255,30,20,.55) 100%);
+    transition:opacity .25s;}
+  #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:26px;
+    color:var(--chem-green);opacity:0;pointer-events:none;text-shadow:0 2px 10px #000;transition:opacity .3s;}
+  .overlay{position:fixed;inset:0;background:rgba(8,7,5,.9);display:flex;
+    align-items:center;justify-content:center;flex-direction:column;z-index:10;text-align:center;padding:20px;}
+  .overlay h1{font-size:64px;color:var(--haz-yellow);letter-spacing:.22em;text-shadow:0 4px 0 #000;}
+  .overlay h2{font-size:20px;color:var(--chem-green);letter-spacing:.3em;margin-top:6px;}
+  .overlay p{max-width:640px;color:#ccc;margin-top:18px;line-height:1.5;font-size:15px;}
+  .overlay .controls{margin-top:18px;font-size:13px;color:#999;line-height:1.9;letter-spacing:.08em;}
+  .overlay .controls b{color:#fff;}
+  .bigbtn{margin-top:26px;padding:14px 44px;font-size:18px;cursor:pointer;
+    background:var(--haz-yellow);color:#141210;border:none;font-weight:bold;letter-spacing:.2em;}
+  .bigbtn:hover{background:#ffe066;}
+  .hazrule{width:min(640px,80vw);height:10px;margin-top:24px;
+    background:repeating-linear-gradient(45deg,var(--haz-yellow) 0 14px,var(--haz-black) 14px 28px);}
+  #cursorDot{position:fixed;width:10px;height:10px;border-radius:50%;
+    background:var(--chem-green);border:1px solid #052;pointer-events:none;display:none;
+    transform:translate(-50%,-50%);z-index:5;box-shadow:0 0 6px var(--chem-green);}
+  #prompt{position:fixed;left:50%;top:62%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--haz-yellow);padding:8px 18px;
+    color:var(--haz-yellow);font-size:15px;display:none;letter-spacing:.15em;}
+  #exoHud{position:fixed;left:24px;bottom:150px;font-size:12px;color:#ff9dff;letter-spacing:.08em;}
+  #exoHud b{color:#fff;}
+  .shopgrid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:20px;max-width:760px;}
+  .shopitem{background:#1a1713;border:1px solid #3a352c;padding:14px;width:220px;text-align:left;}
+  .shopitem h4{color:var(--haz-yellow);font-size:14px;letter-spacing:.12em;}
+  .shopitem p{font-size:12px;color:#aaa;margin-top:6px;min-height:32px;line-height:1.4;}
+  .shopitem button{margin-top:10px;width:100%;padding:8px;background:var(--chem-green);
+    border:none;font-weight:bold;cursor:pointer;letter-spacing:.1em;}
+  .shopitem button:disabled{background:#444;color:#777;cursor:not-allowed;}
+  #shopCoins{margin-top:8px;font-size:22px;color:var(--haz-yellow);}
+  #banner{position:fixed;left:50%;top:26%;transform:translateX(-50%);text-align:center;
+    opacity:0;transition:opacity .4s;pointer-events:none;z-index:4;}
+  #banner h2{font-size:36px;color:var(--haz-yellow);letter-spacing:.3em;text-shadow:0 3px 0 #000;}
+  #banner p{font-size:16px;color:var(--chem-green);letter-spacing:.25em;margin-top:8px;text-shadow:0 2px 4px #000;}
+  #pauseBtn{position:fixed;top:26px;right:150px;background:var(--panel);border:1px solid #555;
+    color:#ddd;padding:6px 12px;font-size:12px;letter-spacing:.15em;cursor:pointer;pointer-events:auto;}
+  #pauseBtn:hover{border-color:var(--haz-yellow);color:var(--haz-yellow);}
+  #sprintInd{margin-top:4px;font-size:11px;color:#666;letter-spacing:.15em;}
+  #sprintInd.on{color:var(--chem-green);}
+  #deadScreen h1{color:var(--danger);}
+  #deadScreen,#clearScreen,#winScreen,#pauseScreen,#shopScreen{display:none;}
+  #stats{margin-top:14px;color:#aaa;font-size:14px;letter-spacing:.1em;}
+</style>
+</head>
+<body>
+
+<div id="menu" class="overlay">
+  <h1 class="stencil">Bug Wars</h1>
+  <h2 class="stencil">Toxic Quarantine City — Contract #001</h2>
+  <div class="hazrule"></div>
+  <p>A toxic chemical leak turned this city's bugs into monsters. The metropolis is now a
+  <b style="color:var(--chem-green)">QUARANTINE ZONE</b> — and you work for the exterminator crew sent in to clean it out.
+  Every zone has a <b style="color:#9acd32">HIVE MINE</b> pumping out bugs: find it, crack it open, and put down the
+  boss that crawls out. Each boss drops an <b style="color:#ff66ff">EXO-LIMB</b> — walk over it to graft that bug's
+  power onto your suit (it equips automatically and stacks for the rest of the run). Five zones. Good luck, Exterminator.</p>
+  <div class="controls">
+    <b>WASD</b> move &nbsp; <b>SHIFT</b> toggle sprint on/off &nbsp; <b>SPACE</b> jump<br>
+    <b>LEFT CLICK</b> fire &nbsp; <b>RIGHT CLICK</b> exo-limb ability &nbsp; <b>SCROLL WHEEL</b> switch weapons &nbsp; (reloads are automatic)<br>
+    <b>E</b> store &nbsp; <b>P / ESC</b> pause &nbsp; <b>M</b> mute &nbsp; <i>alternates: 1–5 weapons, R reload, Q ability, T switch exo</i>
+  </div>
+  <button id="startBtn" class="bigbtn stencil">Start Contract</button>
+</div>
+
+<div id="pauseScreen" class="overlay">
+  <h1 class="stencil" style="font-size:40px;">Paused</h1>
+  <div class="controls">
+    <b>WASD</b> move &nbsp; <b>SHIFT</b> toggle sprint &nbsp; <b>SPACE</b> jump<br>
+    <b>LEFT CLICK</b> fire &nbsp; <b>RIGHT CLICK</b> exo ability &nbsp; <b>SCROLL</b> switch weapons<br>
+    <b>E</b> store at the green beacon &nbsp; <b>P / ESC</b> pause<br><br>
+    Objective: destroy every <b style="color:#9acd32">HIVE MINE</b>, then kill the boss that crawls out of the last one.
+  </div>
+  <button id="resumeBtn" class="bigbtn stencil">Resume</button>
+</div>
+
+<div id="deadScreen" class="overlay">
+  <h1 class="stencil">K.I.A.</h1>
+  <h2 class="stencil">The bugs got you</h2>
+  <div id="deadStats" class="controls"></div>
+  <button id="retryBtn" class="bigbtn stencil">Retry Zone</button>
+</div>
+
+<div id="clearScreen" class="overlay">
+  <h1 class="stencil" style="font-size:48px;">Zone Cleared</h1>
+  <h2 id="clearSub" class="stencil"></h2>
+  <p id="clearLimb" style="color:var(--chem-green)"></p>
+  <button id="nextBtn" class="bigbtn stencil">Next Contract</button>
+</div>
+
+<div id="winScreen" class="overlay">
+  <h1 class="stencil" style="font-size:52px;">Region Exterminated</h1>
+  <h2 class="stencil">All hives destroyed. Contract complete.</h2>
+  <div id="winStats" class="controls"></div>
+  <button id="againBtn" class="bigbtn stencil">Play Again</button>
+</div>
+
+<div id="shopScreen" class="overlay">
+  <h1 class="stencil" style="font-size:40px;">Supply Store</h1>
+  <h2 class="stencil">Spend your bounty, Exterminator</h2>
+  <div id="shopCoins" class="stencil"></div>
+  <div class="shopgrid" id="shopGrid"></div>
+  <button id="shopClose" class="bigbtn stencil">Back to the Hunt [E]</button>
+</div>
+
+<div id="hud">
+  <div id="hazTop" class="hazbar"></div><div id="hazBot" class="hazbar"></div>
+  <div id="crosshair"></div><div id="hitmarker"></div>
+  <div id="cursorDot"></div>
+  <div id="prompt" class="stencil"></div>
+  <div id="vignette"></div>
+  <div id="objective">
+    <h3 class="stencil" id="zoneTitle">Zone 1</h3>
+    <div id="objText"></div>
+    <div id="hiveWrap"><div class="barwrap"><div id="hiveFill" class="barfill"></div>
+      <span class="barlabel stencil" id="hiveLbl">Hives</span></div></div>
+  </div>
+  <div id="exoHud" class="stencil"></div>
+  <div id="coins"><small class="stencil">Bounty</small><span id="coinVal">0</span> ¢</div>
+  <div id="kills"><small class="stencil">Bugs Killed</small><span id="killVal">0</span></div>
+  <div id="bossWrap"><div id="bossName" class="stencil"></div>
+    <div class="barwrap"><div id="bossFill" class="barfill"></div></div></div>
+  <div id="banner"><h2 class="stencil"></h2><p class="stencil"></p></div>
+  <div id="pauseBtn" class="stencil">&#10074;&#10074; Pause [P]</div>
+  <div id="feed"></div>
+  <div id="limbs"></div>
+  <div id="vitals">
+    <div class="barwrap"><div id="hpFill" class="barfill"></div><span class="barlabel stencil" id="hpLbl">100</span></div>
+    <div class="barwrap"><div id="shFill" class="barfill"></div><span class="barlabel stencil" id="shLbl">100</span></div>
+  </div>
+  <div id="weaponPanel">
+    <div id="weaponName" class="stencil"></div>
+    <div id="ammo"></div>
+    <div id="slots" class="stencil"></div>
+    <div id="sprintInd" class="stencil">SPRINT OFF — TAP SHIFT</div>
+  </div>
+  <div id="toast" class="stencil"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================ BUG WARS ============================ */
+(function(){
+"use strict";
+
+/* ---------- basic setup ---------- */
+const WORLD = 220;
+let scene, camera, renderer, clock;
+let state = "menu";           // menu | play | pause | dead | clear | win
+let area = 1;
+const MAX_AREA = 5;
+
+const keys = {};
+let yaw = 0, pitch = -0.12;
+let mouseDown = false;
+let plFailed = false, wasLocked = false;
+
+function lockPointer(){
+  if(plFailed) return;
+  try{
+    const p = lockPointer();
+    if(p && p.catch) p.catch(()=>{ plFailed = true; });
+  }catch(e){ plFailed = true; }
+}
+
+const player = {
+  pos: new THREE.Vector3(0, 0, 60),
+  velY: 0, onGround: true,
+  hp: 100, maxHp: 100,
+  shield: 100, maxShield: 100,
+  speed: 8, coins: 0, kills: 0,
+  mesh: null, gunMesh: null,
+  meleeMult: 1, dmgMult: 1, resist: 0, speedMult: 1,
+  limbs: []
+};
+
+let bugs = [], pickups = [], tracers = [], clouds = [], grenades = [], corpses = [];
+let colliders = [];           // solid props: buildings, cars, smokestacks
+let hives = [], boss = null, bossSpawned = false;
+let scatter = [];             // decorative meshes to clean between zones
+let lastHurt = 0;
+let cursorNdc = {x:0, y:0};   // cursor offset from screen center (steering fallback)
+let shop = null;              // {mesh, pos}
+let exoSel = 0;               // selected exo-limb
+let exoCd = [0,0,0,0,0];      // per-limb cooldowns
+let invulnT = 0, frenzyT = 0;
+let sprintOn = false;
+const HIVES_PER_ZONE = [2,2,3,3,4];
+const upgrades = {
+  dmg:  {name:"WEAPON DAMAGE +15%", desc:"All weapons hit 15% harder. Stacks.", cost:60,  base:60, lvl:0},
+  spd:  {name:"SPEED UPGRADE +10%", desc:"Move 10% faster. Stacks.",            cost:50,  base:50, lvl:0},
+  dura: {name:"DURABILITY +25 HP",  desc:"+25 max health, healed on purchase.", cost:50,  base:50, lvl:0},
+  ammo: {name:"AMMO RESTOCK",       desc:"+90 rifle rounds, +18 shells.",       cost:30,  base:30, lvl:0, flat:true},
+  nade: {name:"RAID GRENADE",       desc:"+1 chemical grenade.",                cost:25,  base:25, lvl:0, flat:true}
+};
+
+/* ---------- canvas textures (all generated in code) ---------- */
+const TEX = {};
+function makeCanvasTex(w, h, draw, repeat){
+  const c = document.createElement("canvas"); c.width=w; c.height=h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if(repeat) t.repeat.set(repeat, repeat);
+  return t;
+}
+function buildTextures(){
+  // cracked asphalt
+  TEX.asphalt = makeCanvasTex(256,256,(x,w,h)=>{
+    x.fillStyle="#23261f"; x.fillRect(0,0,w,h);
+    for(let i=0;i<2600;i++){
+      const g = 28+Math.random()*22|0;
+      x.fillStyle="rgb("+g+","+(g+3)+","+(g-4)+")";
+      x.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+    }
+    x.strokeStyle="#15171280"; x.lineWidth=2;
+    for(let i=0;i<7;i++){
+      x.beginPath();
+      let px=Math.random()*w, py=Math.random()*h;
+      x.moveTo(px,py);
+      for(let k=0;k<6;k++){ px+=(Math.random()-0.5)*70; py+=(Math.random()-0.5)*70; x.lineTo(px,py); }
+      x.stroke();
+    }
+    // faint toxic stains
+    for(let i=0;i<5;i++){
+      x.fillStyle="rgba(70,120,30,0.10)";
+      x.beginPath(); x.arc(Math.random()*w, Math.random()*h, 12+Math.random()*26, 0, 7); x.fill();
+    }
+  }, 44);
+  // grimy concrete
+  TEX.concrete = makeCanvasTex(128,256,(x,w,h)=>{
+    x.fillStyle="#2a2e30"; x.fillRect(0,0,w,h);
+    for(let i=0;i<1400;i++){
+      const g=34+Math.random()*20|0;
+      x.fillStyle="rgb("+g+","+(g+2)+","+(g+3)+")";
+      x.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+    }
+    x.fillStyle="rgba(0,0,0,0.25)";
+    for(let i=0;i<10;i++){ x.fillRect(Math.random()*w, 0, 2+Math.random()*4, h); } // grime streaks
+    x.fillStyle="rgba(60,110,30,0.12)";
+    for(let i=0;i<4;i++){ x.fillRect(Math.random()*w, h-40-Math.random()*60, 8+Math.random()*14, 100); } // toxic creep
+  }, 1);
+  // rusted metal
+  TEX.rust = makeCanvasTex(128,128,(x,w,h)=>{
+    x.fillStyle="#5d4520"; x.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){
+      x.fillStyle = Math.random()<0.5 ? "rgba(140,70,20,0.5)" : "rgba(60,40,15,0.5)";
+      x.fillRect(Math.random()*w, Math.random()*h, 3, 2+Math.random()*8);
+    }
+  }, 1);
+  // biohazard decal
+  TEX.bio = makeCanvasTex(128,128,(x,w,h)=>{
+    x.fillStyle="#f5c518"; x.fillRect(0,0,w,h);
+    x.fillStyle="#141210";
+    const cx=64, cy=68, R=26;
+    for(let i=0;i<3;i++){
+      const a = -Math.PI/2 + i*2.094;
+      x.beginPath(); x.arc(cx+Math.cos(a)*R*0.75, cy+Math.sin(a)*R*0.75, R*0.62, 0, 7); x.fill();
+    }
+    x.fillStyle="#f5c518";
+    x.beginPath(); x.arc(cx, cy, R*0.34, 0, 7); x.fill();
+    x.fillStyle="#141210";
+    x.beginPath(); x.arc(cx, cy, R*0.18, 0, 7); x.fill();
+  }, 1);
+  // soft radial glow (for fake bloom sprites)
+  TEX.glow = makeCanvasTex(128,128,(x,w,h)=>{
+    const g = x.createRadialGradient(64,64,2,64,64,62);
+    g.addColorStop(0,"rgba(160,255,120,0.9)");
+    g.addColorStop(0.4,"rgba(90,220,60,0.35)");
+    g.addColorStop(1,"rgba(60,180,40,0)");
+    x.fillStyle=g; x.fillRect(0,0,w,h);
+  });
+}
+function glowSprite(scale, opacity){
+  const m = new THREE.SpriteMaterial({map:TEX.glow, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:opacity||0.8});
+  const sp = new THREE.Sprite(m);
+  sp.scale.set(scale, scale, 1);
+  return sp;
+}
+
+/* ---------- particle system (pooled THREE.Points) ---------- */
+const pools = {};
+function makePool(n, color, size, opacity, additive, grav){
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(n*3); pos.fill(-9999);
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({color:color, size:size, transparent:true, opacity:opacity,
+    depthWrite:false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending});
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  return {g:g, pos:pos, vel:new Float32Array(n*3), life:new Float32Array(n), max:n, head:0, grav:grav};
+}
+function initParticles(){
+  pools.splat  = makePool(900, 0x54c81e, 0.32, 0.95, false, -14);  // bug goo
+  pools.spark  = makePool(500, 0xffd24a, 0.18, 0.95, true,  -9);   // muzzle + hive sparks
+  pools.haze   = makePool(320, 0x5aff3a, 2.2, 0.05, true,   0);    // drifting toxic haze
+}
+function emit(pool, x, y, z, n, speed, up, lifeMin, lifeMax){
+  for(let k=0;k<n;k++){
+    const i = pool.head; pool.head = (pool.head+1)%pool.max;
+    const i3 = i*3;
+    pool.pos[i3]=x; pool.pos[i3+1]=y; pool.pos[i3+2]=z;
+    const a = Math.random()*6.283, r = 0.3+Math.random()*0.7;
+    pool.vel[i3]   = Math.cos(a)*speed*r;
+    pool.vel[i3+1] = up*(0.5+Math.random());
+    pool.vel[i3+2] = Math.sin(a)*speed*r;
+    pool.life[i] = lifeMin + (lifeMax-lifeMin)*Math.random();
+  }
+}
+function emitDir(pool, x, y, z, dx, dy, dz, n, speed, jitter, lifeMin, lifeMax){
+  for(let k=0;k<n;k++){
+    const i = pool.head; pool.head = (pool.head+1)%pool.max;
+    const i3 = i*3;
+    pool.pos[i3]=x; pool.pos[i3+1]=y; pool.pos[i3+2]=z;
+    pool.vel[i3]   = dx*speed + (Math.random()-0.5)*jitter;
+    pool.vel[i3+1] = dy*speed + (Math.random()-0.5)*jitter;
+    pool.vel[i3+2] = dz*speed + (Math.random()-0.5)*jitter;
+    pool.life[i] = lifeMin + (lifeMax-lifeMin)*Math.random();
+  }
+}
+function updatePools(dt){
+  for(const key in pools){
+    const p = pools[key];
+    for(let i=0;i<p.max;i++){
+      if(p.life[i]<=0) continue;
+      p.life[i] -= dt;
+      const i3 = i*3;
+      if(p.life[i]<=0){ p.pos[i3+1] = -9999; continue; }
+      p.vel[i3+1] += p.grav*dt;
+      p.pos[i3]   += p.vel[i3]*dt;
+      p.pos[i3+1] += p.vel[i3+1]*dt;
+      p.pos[i3+2] += p.vel[i3+2]*dt;
+      if(p.grav!==0 && p.pos[i3+1] < 0.04){
+        p.pos[i3+1] = 0.04;
+        p.vel[i3] *= 0.5; p.vel[i3+2] *= 0.5; p.vel[i3+1] = 0;
+      }
+    }
+    p.g.attributes.position.needsUpdate = true;
+  }
+  // keep toxic haze drifting around the player
+  if(state==="play" && Math.random() < dt*22){
+    const a = Math.random()*6.283, r = 12+Math.random()*45;
+    emit(pools.haze, player.pos.x+Math.cos(a)*r, 0.5+Math.random()*5, player.pos.z+Math.sin(a)*r,
+      1, 0.5, 0.12, 6, 13);
+  }
+}
+
+/* ---------- screen shake ---------- */
+let shakeT = 0, shakeDur = 1, shakeMag = 0;
+function addShake(mag, dur){
+  if(mag >= shakeMag*0.7){ shakeMag = mag; shakeDur = dur; shakeT = dur; }
+}
+let gameT = 0;
+let sunLight = null, flashLight = null;
+let flickerLights = [];
+
+/* ---------- materials / geometry caches ---------- */
+const matCache = {};
+function M(color, opts){
+  const key = color + JSON.stringify(opts||{});
+  if(!matCache[key]){
+    matCache[key] = new THREE.MeshLambertMaterial(Object.assign({color:color}, opts||{}));
+  }
+  return matCache[key];
+}
+const geo = {
+  box: new THREE.BoxGeometry(1,1,1),
+  sphere: new THREE.SphereGeometry(1, 10, 8),
+  cyl: new THREE.CylinderGeometry(1,1,1,10),
+  cone: new THREE.ConeGeometry(1,1,10),
+  coin: new THREE.CylinderGeometry(0.28,0.28,0.08,12),
+  plane: new THREE.PlaneGeometry(1,1)
+};
+
+/* ---------- zone data ---------- */
+const BUGTYPES = {
+  ant:     {name:"Mutant Ant",     hp:30,  dmg:8,  speed:5.2, size:1.0, color:0x2e2a1e, range:1.8, coin:1},
+  fireant: {name:"Fire Ant",       hp:55,  dmg:12, speed:6.2, size:1.1, color:0x7a2a12, range:1.8, coin:2},
+  beetle:  {name:"Siege Beetle",   hp:150, dmg:18, speed:3.2, size:1.8, color:0x1b1f24, range:2.4, coin:4},
+  wasp:    {name:"Razor Wasp",     hp:50,  dmg:14, speed:7.5, size:1.0, color:0x6e5a12, range:2.2, coin:3, flies:true},
+  spider:  {name:"Stalker Spider", hp:90,  dmg:16, speed:6.8, size:1.3, color:0x241a2e, range:2.0, coin:4}
+};
+const ZONES = [
+  {title:"Zone 1 — Outer Perimeter",   roster:["ant"],                              boss:"ant",     bossName:"THE ANT QUEEN",      hiveHp:600,  cap:10},
+  {title:"Zone 2 — Infested Streets",  roster:["ant","fireant"],                    boss:"fireant", bossName:"FIRE ANT MATRIARCH", hiveHp:850,  cap:13},
+  {title:"Zone 3 — Industrial District",roster:["ant","fireant","beetle"],          boss:"beetle",  bossName:"THE BEETLE KING",    hiveHp:1100, cap:15},
+  {title:"Zone 4 — Residential Blocks",roster:["fireant","beetle","wasp"],          boss:"wasp",    bossName:"THE WASP EMPRESS",   hiveHp:1400, cap:18},
+  {title:"Zone 5 — The Hive",          roster:["fireant","beetle","wasp","spider"], boss:"spider",  bossName:"THE HIVE QUEEN",     hiveHp:1800, cap:22}
+];
+const LIMBS = [
+  {id:"mandible", label:"ANT MANDIBLE ARMS — melee damage +60%",       apply:()=>player.meleeMult+=0.6,
+   active:"MANDIBLE SLAM", activeDesc:"AoE slam damages all nearby bugs", cd:8},
+  {id:"carapace", label:"FIRE CARAPACE — damage taken -15%",           apply:()=>player.resist+=0.15,
+   active:"HEAT SHELL", activeDesc:"3s of total damage immunity", cd:16},
+  {id:"shell",    label:"BEETLE SHELL PLATING — max shield +50",       apply:()=>{player.maxShield+=50; player.shield=player.maxShield;},
+   active:"OVERCHARGE", activeDesc:"Instantly restore 60 shield", cd:18},
+  {id:"wings",    label:"WASP WING THRUSTERS — move speed +25%",       apply:()=>player.speedMult+=0.25,
+   active:"WING DASH", activeDesc:"Dash forward instantly", cd:5},
+  {id:"sensor",   label:"SPIDER SENSOR ARRAY — all weapon damage +20%",apply:()=>player.dmgMult+=0.2,
+   active:"FRENZY", activeDesc:"+80% fire rate for 5s", cd:15}
+];
+function phaseMult(){ return 1 + (area-1)*0.28; }   // bugs get stronger phases per zone
+
+/* ---------- weapons ---------- */
+const weapons = [
+  {key:"1", name:"DEBUG-9 PISTOL", type:"gun", dmg:26, rate:0.28, mag:12,  magSize:12,  reserve:Infinity, auto:false, spread:0.012, pellets:1, reload:1.1},
+  {key:"2", name:"SWARM-CUTTER AR",type:"gun", dmg:14, rate:0.09, mag:30,  magSize:30,  reserve:150, auto:true,  spread:0.03,  pellets:1, reload:1.6},
+  {key:"3", name:"NEST-BUSTER 12G",type:"gun", dmg:12, rate:0.85, mag:6,   magSize:6,   reserve:24,  auto:false, spread:0.09,  pellets:8, reload:2.0},
+  {key:"4", name:"FLY SWATTER MK-II",type:"melee", dmg:70, rate:0.5, range:3.4},
+  {key:"5", name:"RAID GRENADE", type:"grenade", count:3, rate:0.8}
+];
+let curWeapon = 0, fireCooldown = 0, reloading = 0;
+
+/* ---------- DOM helpers ---------- */
+const $ = id => document.getElementById(id);
+function toast(msg, color){
+  const t = $("toast"); t.textContent = msg;
+  t.style.color = color || "var(--chem-green)";
+  t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity=0, 1600);
+}
+function feed(msg){
+  const f = $("feed"); const d = document.createElement("div");
+  d.textContent = msg; f.prepend(d);
+  while(f.children.length>5) f.removeChild(f.lastChild);
+  setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 5000);
+}
+function hitmark(){
+  const h = $("hitmarker"); h.style.opacity = 1;
+  clearTimeout(h._h); h._h = setTimeout(()=>h.style.opacity=0, 90);
+}
+function showBanner(title, sub){
+  const b = $("banner");
+  b.children[0].textContent = title;
+  b.children[1].textContent = sub;
+  b.style.opacity = 1;
+  clearTimeout(b._h); b._h = setTimeout(()=>b.style.opacity=0, 4200);
+}
+
+/* ---------- audio (all procedural — no files needed) ---------- */
+let AC = null, sfxBus = null, musicBus = null, muted = false;
+let _noiseBuf = null;
+const _sfxLast = {};
+function initAudio(){
+  if(AC){ if(AC.state==="suspended") AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+  }catch(e){ return; }
+  sfxBus = AC.createGain(); sfxBus.gain.value = 0.45; sfxBus.connect(AC.destination);
+  musicBus = AC.createGain(); musicBus.gain.value = 0.10; musicBus.connect(AC.destination);
+  _noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+  const d = _noiseBuf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  startMusic();
+}
+function throttled(key, ms){
+  const t = performance.now();
+  if(_sfxLast[key] && t-_sfxLast[key] < ms) return true;
+  _sfxLast[key] = t; return false;
+}
+function pNoise(o){
+  if(!AC || muted) return;
+  const t = AC.currentTime;
+  const src = AC.createBufferSource(); src.buffer = _noiseBuf; src.loop = true;
+  src.playbackRate.value = o.rate || 1;
+  const f = AC.createBiquadFilter();
+  f.type = o.type || "lowpass";
+  f.frequency.setValueAtTime(o.f0 || 1000, t);
+  if(o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
+  f.Q.value = o.q || 1;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(o.gain || 0.4, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + o.dur);
+  src.connect(f); f.connect(g); g.connect(sfxBus);
+  src.start(t); src.stop(t + o.dur + 0.05);
+}
+function pTone(o){
+  if(!AC || muted) return;
+  const t = AC.currentTime;
+  const osc = AC.createOscillator();
+  osc.type = o.wave || "sine";
+  osc.frequency.setValueAtTime(o.f0, t);
+  if(o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1), t + o.dur);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(o.gain || 0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + o.dur);
+  osc.connect(g); g.connect(sfxBus);
+  osc.start(t); osc.stop(t + o.dur + 0.05);
+}
+/* every weapon has its own voice */
+function sfxGun(i){
+  if(i===0){ // DEBUG-9 pistol: tight snap
+    pTone({wave:"square", f0:850, f1:120, dur:0.09, gain:0.28});
+    pNoise({type:"lowpass", f0:2600, f1:500, dur:0.10, gain:0.35});
+  } else if(i===1){ // Swarm-Cutter AR: fast bright crack
+    pTone({wave:"sawtooth", f0:640, f1:180, dur:0.05, gain:0.2});
+    pNoise({type:"highpass", f0:1200, dur:0.05, gain:0.26});
+  } else { // Nest-Buster 12g: deep boom
+    pTone({wave:"sine", f0:130, f1:40, dur:0.28, gain:0.55});
+    pNoise({type:"lowpass", f0:1100, f1:200, dur:0.3, gain:0.6});
+  }
+}
+function sfxSwat(){ pNoise({type:"bandpass", f0:280, f1:1600, q:2, dur:0.16, gain:0.3}); }
+function sfxThrow(){ pTone({wave:"square", f0:500, f1:900, dur:0.06, gain:0.15}); }
+function sfxCloud(){ pNoise({type:"lowpass", f0:1400, f1:500, dur:0.7, gain:0.25}); }
+/* the squish — wet burst + low splat, slightly random every time */
+function sfxSquish(){
+  if(throttled("squish", 70)) return;
+  const r = 0.85 + Math.random()*0.35;
+  pNoise({type:"bandpass", f0:700*r, f1:160*r, q:3, dur:0.11, gain:0.42, rate:0.6});
+  pTone({wave:"sine", f0:200*r, f1:55, dur:0.1, gain:0.3});
+}
+function sfxDeathSquish(){ // bigger, juicier pop for a kill
+  const r = 0.9 + Math.random()*0.25;
+  pTone({wave:"sine", f0:320*r, f1:45, dur:0.14, gain:0.5});
+  pNoise({type:"bandpass", f0:900*r, f1:120, q:2.5, dur:0.26, gain:0.55, rate:0.5});
+  pNoise({type:"lowpass", f0:300, f1:80, dur:0.3, gain:0.35, rate:0.4});
+}
+function sfxHive(){ if(!throttled("hive",140)) pTone({wave:"sine", f0:95, f1:45, dur:0.16, gain:0.35}); }
+function sfxPickup(){ pTone({wave:"square", f0:750, f1:1250, dur:0.07, gain:0.14}); }
+function sfxHurt(){ if(!throttled("hurt",180)) pTone({wave:"sine", f0:160, f1:60, dur:0.2, gain:0.4}); }
+function sfxBoss(){ pTone({wave:"sawtooth", f0:75, f1:28, dur:1.1, gain:0.5}); pNoise({type:"lowpass", f0:400, f1:60, dur:1.1, gain:0.4, rate:0.5}); }
+function sfxReload(){ pTone({wave:"square", f0:420, f1:300, dur:0.07, gain:0.12}); }
+/* low toxic drone + slow heartbeat pulse */
+function startMusic(){
+  if(!AC) return;
+  const mk = (f, detune)=>{
+    const o = AC.createOscillator(); o.type = "sawtooth";
+    o.frequency.value = f; o.detune.value = detune;
+    return o;
+  };
+  const lp = AC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 220; lp.Q.value = 0.7;
+  const dg = AC.createGain(); dg.gain.value = 0.5;
+  const o1 = mk(55, 0), o2 = mk(55, 9), o3 = mk(82.5, -6);
+  [o1,o2,o3].forEach(o=>{ o.connect(lp); o.start(); });
+  lp.connect(dg); dg.connect(musicBus);
+  const lfo = AC.createOscillator(); lfo.frequency.value = 0.07;
+  const lfoG = AC.createGain(); lfoG.gain.value = 0.22;
+  lfo.connect(lfoG); lfoG.connect(dg.gain); lfo.start();
+  setInterval(()=>{
+    if(!AC || muted || state!=="play") return;
+    const t = AC.currentTime;
+    const o = AC.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(52, t);
+    o.frequency.exponentialRampToValueAtTime(34, t+0.25);
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.3);
+    o.connect(g); g.connect(musicBus);
+    o.start(t); o.stop(t+0.35);
+  }, 1400);
+}
+function toggleMute(){
+  muted = !muted;
+  if(musicBus) musicBus.gain.value = muted ? 0 : 0.10;
+  toast(muted ? "SOUND MUTED [M]" : "SOUND ON", "#ccc");
+}
+
+/* ---------- scene ---------- */
+function initScene(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x16201a);
+  scene.fog = new THREE.Fog(0x16201a, 35, 150);
+
+  camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 500);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  buildTextures();
+
+  const hemi = new THREE.HemisphereLight(0x9db88a, 0x1a221a, 0.7);
+  scene.add(hemi);
+  sunLight = new THREE.DirectionalLight(0xcfe0a8, 0.55);
+  sunLight.position.set(40, 80, 20);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.width = 1024;
+  sunLight.shadow.mapSize.height = 1024;
+  sunLight.shadow.camera.left = -90; sunLight.shadow.camera.right = 90;
+  sunLight.shadow.camera.top = 90;   sunLight.shadow.camera.bottom = -90;
+  sunLight.shadow.camera.near = 10;  sunLight.shadow.camera.far = 240;
+  sunLight.shadow.bias = -0.002;
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+  const toxicGlow = new THREE.PointLight(0x39ff14, 0.3, 120);
+  toxicGlow.position.set(0, 12, 0);
+  scene.add(toxicGlow);
+  // reusable muzzle flash light
+  flashLight = new THREE.PointLight(0xfff0a0, 0, 16);
+  scene.add(flashLight);
+
+  // flat cracked-asphalt ground (textured) — flat so nothing clips under it
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2, WORLD*2),
+    new THREE.MeshLambertMaterial({map:TEX.asphalt}));
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  initParticles();
+
+  buildPlayer();
+  clock = new THREE.Clock();
+}
+
+function buildPlayer(){
+  const g = new THREE.Group();
+  const suit  = M(0xf5c518);                       // hazmat yellow
+  const dark  = M(0x1d1a16);                       // tactical black
+  const visor = M(0x101418, {emissive:0x0a2a12});  // dark glass visor
+  const gray  = M(0x5a5a56);
+
+  // chibi proportions: big hooded head, small body — like the concept sheet
+  const body = new THREE.Mesh(geo.cyl, suit); body.scale.set(0.34,0.42,0.28); body.position.y = 0.52; g.add(body);
+  const vest = new THREE.Mesh(geo.box, dark); vest.scale.set(0.62,0.34,0.5); vest.position.y = 0.6; g.add(vest);
+  const pouch1 = new THREE.Mesh(geo.box, dark); pouch1.scale.set(0.14,0.14,0.1); pouch1.position.set(-0.13,0.44,-0.3); g.add(pouch1);
+  const pouch2 = pouch1.clone(); pouch2.position.x = 0.13; g.add(pouch2);
+  const head = new THREE.Mesh(geo.sphere, suit); head.scale.set(0.5,0.48,0.48); head.position.y = 1.22; g.add(head);
+  const hood = new THREE.Mesh(geo.sphere, suit); hood.scale.set(0.56,0.5,0.5); hood.position.set(0,1.28,0.08); g.add(hood);
+  const vis = new THREE.Mesh(geo.sphere, visor); vis.scale.set(0.34,0.24,0.18); vis.position.set(0,1.28,-0.4); g.add(vis);
+  const mask = new THREE.Mesh(geo.cyl, dark); mask.scale.set(0.13,0.12,0.13); mask.position.set(0,1.02,-0.4); mask.rotation.x = 0.7; g.add(mask);
+  const tank = new THREE.Mesh(geo.cyl, gray); tank.scale.set(0.12,0.4,0.12); tank.position.set(0.14,0.7,0.34); g.add(tank);
+  const radio = new THREE.Mesh(geo.box, dark); radio.scale.set(0.1,0.22,0.08); radio.position.set(-0.16,0.75,0.32); g.add(radio);
+  const armL = new THREE.Mesh(geo.box, suit); armL.scale.set(0.13,0.34,0.13); armL.position.set(-0.42,0.62,0); g.add(armL);
+  const armR = new THREE.Mesh(geo.box, suit); armR.scale.set(0.13,0.32,0.13); armR.position.set(0.42,0.66,-0.16); armR.rotation.x = -1.1; g.add(armR);
+  const gloveL = new THREE.Mesh(geo.sphere, dark); gloveL.scale.setScalar(0.1); gloveL.position.set(-0.42,0.4,0); g.add(gloveL);
+  const legL = new THREE.Mesh(geo.box, suit); legL.scale.set(0.15,0.26,0.17); legL.position.set(-0.13,0.16,0); g.add(legL);
+  const legR = legL.clone(); legR.position.x = 0.13; g.add(legR);
+  const bootL = new THREE.Mesh(geo.box, dark); bootL.scale.set(0.17,0.1,0.24); bootL.position.set(-0.13,0.05,-0.03); g.add(bootL);
+  const bootR = bootL.clone(); bootR.position.x = 0.13; g.add(bootR);
+
+  // weapon rig: one model per weapon, toggled on switch
+  const rig = new THREE.Group();
+  rig.position.set(0.42, 0.78, -0.3);
+  const models = [];
+  // [0] DEBUG-9 pistol
+  {
+    const m = new THREE.Group();
+    const s = new THREE.Mesh(geo.box, dark); s.scale.set(0.08,0.1,0.3); m.add(s);
+    const grip = new THREE.Mesh(geo.box, dark); grip.scale.set(0.07,0.14,0.08); grip.position.set(0,-0.1,0.1); m.add(grip);
+    models.push(m);
+  }
+  // [1] Swarm-Cutter AR (like the SMG on the concept sheet)
+  {
+    const m = new THREE.Group();
+    const s = new THREE.Mesh(geo.box, dark); s.scale.set(0.09,0.12,0.62); m.add(s);
+    const barrel = new THREE.Mesh(geo.cyl, gray); barrel.scale.set(0.03,0.2,0.03); barrel.rotation.x = Math.PI/2; barrel.position.set(0,0.02,-0.4); m.add(barrel);
+    const mag = new THREE.Mesh(geo.box, dark); mag.scale.set(0.06,0.2,0.09); mag.position.set(0,-0.14,0.05); mag.rotation.x = 0.2; m.add(mag);
+    const stock = new THREE.Mesh(geo.box, dark); stock.scale.set(0.06,0.08,0.2); stock.position.set(0,0,0.38); m.add(stock);
+    models.push(m);
+  }
+  // [2] Nest-Buster shotgun
+  {
+    const m = new THREE.Group();
+    const s = new THREE.Mesh(geo.box, M(0x3a2c1a)); s.scale.set(0.1,0.12,0.55); m.add(s);
+    const barrel = new THREE.Mesh(geo.cyl, dark); barrel.scale.set(0.05,0.3,0.05); barrel.rotation.x = Math.PI/2; barrel.position.set(0,0.03,-0.42); m.add(barrel);
+    const pump = new THREE.Mesh(geo.cyl, gray); pump.scale.set(0.055,0.12,0.055); pump.rotation.x = Math.PI/2; pump.position.set(0,-0.04,-0.2); m.add(pump);
+    models.push(m);
+  }
+  // [3] Fly Swatter MK-II
+  {
+    const m = new THREE.Group();
+    const handle = new THREE.Mesh(geo.cyl, dark); handle.scale.set(0.03,0.3,0.03); handle.rotation.x = Math.PI/2; handle.position.z = -0.1; m.add(handle);
+    const paddle = new THREE.Mesh(geo.box, M(0xf5c518, {emissive:0x332800})); paddle.scale.set(0.34,0.02,0.4); paddle.position.set(0,0.02,-0.5); m.add(paddle);
+    const grid = new THREE.Mesh(geo.box, dark); grid.scale.set(0.28,0.03,0.34); grid.position.set(0,0.02,-0.5); m.add(grid);
+    models.push(m);
+  }
+  // [4] RAID grenade can
+  {
+    const m = new THREE.Group();
+    const can = new THREE.Mesh(geo.cyl, M(0x3a6a1a, {emissive:0x0f2a00})); can.scale.set(0.08,0.16,0.08); m.add(can);
+    const cap = new THREE.Mesh(geo.cyl, M(0xc23616)); cap.scale.set(0.06,0.03,0.06); cap.position.y = 0.11; m.add(cap);
+    models.push(m);
+  }
+  models.forEach((m,i)=>{ m.visible = (i===0); rig.add(m); });
+  g.add(rig);
+  player.gunMesh = rig;
+  player.weaponModels = models;
+
+  // anchor points for exo-limb grafts (filled in as bosses drop them)
+  player.exoAnchor = new THREE.Group();
+  g.add(player.exoAnchor);
+
+  g.traverse(t=>{ if(t.isMesh) t.castShadow = true; });
+  player.mesh = g;
+  scene.add(g);
+}
+function attachLimbVisual(i){
+  const a = player.exoAnchor;
+  const glow = M(0x39ff14, {emissive:0x114400});
+  if(i===0){ // ant mandible arms
+    const j1 = new THREE.Mesh(geo.cone, M(0x2e2a1e)); j1.scale.set(0.08,0.5,0.08);
+    j1.position.set(-0.5,1.1,-0.3); j1.rotation.set(1.6,0,0.5); a.add(j1);
+    const j2 = j1.clone(); j2.position.x = 0.5; j2.rotation.z = -0.5; a.add(j2);
+  } else if(i===1){ // fire carapace
+    const p = new THREE.Mesh(geo.sphere, M(0x7a2a12, {emissive:0x220800})); p.scale.set(0.4,0.34,0.2);
+    p.position.set(0,0.72,0.4); a.add(p);
+  } else if(i===2){ // beetle shell plating
+    const s = new THREE.Mesh(geo.sphere, M(0x1b1f24, {emissive:0x050810})); s.scale.set(0.5,0.4,0.3);
+    s.position.set(0,1.0,0.35); a.add(s);
+  } else if(i===3){ // wasp wing thrusters
+    const wm = new THREE.MeshLambertMaterial({color:0xd8ffd0, transparent:true, opacity:0.45});
+    const w1 = new THREE.Mesh(geo.plane, wm); w1.scale.set(0.7,0.28,1);
+    w1.position.set(-0.5,1.0,0.3); w1.rotation.y = 0.6; a.add(w1);
+    const w2 = w1.clone(); w2.position.x = 0.5; w2.rotation.y = -0.6; a.add(w2);
+  } else if(i===4){ // spider sensor array
+    for(let k=0;k<4;k++){
+      const e = new THREE.Mesh(geo.sphere, glow); e.scale.setScalar(0.05);
+      e.position.set(-0.18+k*0.12, 1.5, -0.3); a.add(e);
+    }
+  }
+}
+
+/* ---------- zone building ---------- */
+function rndPos(minR, maxR){
+  const a = Math.random()*Math.PI*2;
+  const r = minR + Math.random()*(maxR-minR);
+  return new THREE.Vector3(Math.cos(a)*r, 0, Math.sin(a)*r);
+}
+function clearZone(){
+  [bugs, pickups, tracers, clouds, grenades, corpses, scatter].forEach(arr=>{
+    arr.forEach(o=>{ if(o.mesh) scene.remove(o.mesh); else scene.remove(o); });
+    arr.length = 0;
+  });
+  bugs=[];pickups=[];tracers=[];clouds=[];grenades=[];corpses=[];scatter=[];
+  colliders = [];
+  hives.forEach(h=>scene.remove(h.mesh));
+  hives = [];
+  flickerLights = [];
+  if(shop){ scene.remove(shop.mesh); shop = null; }
+  boss = null; bossSpawned = false;
+}
+// push a circular body (player or bug) out of solid props
+function resolveCollisions(pos, r){
+  for(let i=0;i<colliders.length;i++){
+    const c = colliders[i];
+    if(c.kind==="rect"){
+      const dx = Math.max(-c.hw, Math.min(c.hw, pos.x - c.x));
+      const dz = Math.max(-c.hd, Math.min(c.hd, pos.z - c.z));
+      const nx = pos.x - (c.x+dx), nz = pos.z - (c.z+dz);
+      const d2 = nx*nx + nz*nz;
+      if(d2 < r*r){
+        if(d2 > 0.0001){
+          const d = Math.sqrt(d2);
+          pos.x += nx/d * (r-d); pos.z += nz/d * (r-d);
+        } else {
+          // center inside the box — eject along the shallowest axis
+          const px = c.hw + r - Math.abs(pos.x - c.x);
+          const pz = c.hd + r - Math.abs(pos.z - c.z);
+          if(px < pz) pos.x += (pos.x >= c.x ? px : -px);
+          else pos.z += (pos.z >= c.z ? pz : -pz);
+        }
+      }
+    } else { // circle
+      const nx = pos.x - c.x, nz = pos.z - c.z;
+      const d2 = nx*nx + nz*nz, min = r + c.r;
+      if(d2 < min*min && d2 > 0.0001){
+        const d = Math.sqrt(d2);
+        pos.x += nx/d * (min-d); pos.z += nz/d * (min-d);
+      }
+    }
+  }
+}
+function buildZone(){
+  clearZone();
+  const z = ZONES[area-1];
+
+  // dark toxic tints per zone
+  const tints = [0x16201a, 0x1a2418, 0x20241c, 0x181c20, 0x121a12];
+  scene.background = new THREE.Color(tints[area-1]);
+  scene.fog.color.set(tints[area-1]);
+
+  // ---- quarantine city props ----
+  const winMat = new THREE.MeshLambertMaterial({color:0x0c1408, emissive:0x2fae12, emissiveIntensity:0.9});
+  const puddleMat = new THREE.MeshLambertMaterial({color:0x39ff14, emissive:0x1f8a0a, transparent:true, opacity:0.55});
+  function addProp(m){ scene.add(m); scatter.push(m); }
+
+  // ruined buildings (denser in later, deeper zones)
+  const nBuild = 26 + area*4;
+  for(let i=0;i<nBuild;i++){
+    const p = rndPos(30, WORLD-10);
+    const bw = 6+Math.random()*8, bh = 8+Math.random()*(14+area*4), bd = 6+Math.random()*8;
+    const rotK = Math.floor(Math.random()*4);
+    const b = new THREE.Mesh(geo.box,
+      new THREE.MeshLambertMaterial({map:TEX.concrete, color:[0xb8c0c4,0x98a0a4,0xc4bcb0][i%3]}));
+    b.scale.set(bw, bh, bd);
+    b.position.set(p.x, bh/2, p.z);
+    b.rotation.y = rotK*Math.PI/2;
+    b.castShadow = true; b.receiveShadow = true;
+    addProp(b);
+    const hw = (rotK%2 ? bd : bw)/2, hd = (rotK%2 ? bw : bd)/2;
+    colliders.push({kind:"rect", x:p.x, z:p.z, hw:hw, hd:hd});
+    // a few sickly glowing windows
+    for(let wI=0;wI<3;wI++){
+      const win = new THREE.Mesh(geo.plane, winMat);
+      win.scale.set(0.9, 1.2, 1);
+      const face = Math.random()<0.5?1:-1;
+      win.position.set(p.x + (Math.random()-0.5)*bw*0.6, 2+Math.random()*(bh-3), p.z + face*(bd/2+0.06));
+      if(face<0) win.rotation.y = Math.PI;
+      addProp(win);
+    }
+  }
+  // abandoned cars
+  for(let i=0;i<10;i++){
+    const p = rndPos(18, WORLD-25);
+    const car = new THREE.Group();
+    const bodyC = new THREE.Mesh(geo.box, M([0x3a3f38,0x44362a,0x2e3a40][i%3])); bodyC.scale.set(2.2,0.7,4.4); bodyC.position.y=0.55; car.add(bodyC);
+    const cab = new THREE.Mesh(geo.box, M(0x22262a)); cab.scale.set(2.0,0.6,2.2); cab.position.set(0,1.15,0.2); car.add(cab);
+    for(let wI=0;wI<4;wI++){
+      const wheel = new THREE.Mesh(geo.cyl, M(0x0e0e0e)); wheel.scale.set(0.4,0.25,0.4);
+      wheel.rotation.z = Math.PI/2;
+      wheel.position.set(wI<2?-1.1:1.1, 0.35, wI%2?1.4:-1.4); car.add(wheel);
+    }
+    car.traverse(m=>{ if(m.isMesh) m.castShadow = true; });
+    car.position.set(p.x, 0, p.z); car.rotation.y = Math.random()*6.28;
+    addProp(car);
+    colliders.push({kind:"circle", x:p.x, z:p.z, r:2.2});
+  }
+  // toxic barrels — some leaking glow
+  for(let i=0;i<22;i++){
+    const p = rndPos(14, WORLD-20);
+    const leak = Math.random()<0.4;
+    const barrel = new THREE.Mesh(geo.cyl, leak
+      ? M(0x3a6a1a,{emissive:0x1c5a08})
+      : new THREE.MeshLambertMaterial({map:TEX.rust}));
+    barrel.castShadow = true;
+    barrel.scale.set(0.55,0.9,0.55); barrel.position.set(p.x,0.45,p.z);
+    barrel.rotation.z = Math.random()<0.25 ? Math.PI/2 : 0;
+    addProp(barrel);
+  }
+  // glowing toxic puddles
+  for(let i=0;i<16;i++){
+    const p = rndPos(10, WORLD-15);
+    const pud = new THREE.Mesh(geo.cyl, puddleMat);
+    const ps = 1.5+Math.random()*3.5;
+    pud.scale.set(ps, 0.03, ps*(0.6+Math.random()*0.6));
+    pud.position.set(p.x, 0.03, p.z);
+    addProp(pud);
+    if(i<5){ // flickering toxic light + soft glow over a handful of puddles
+      const pl = new THREE.PointLight(0x39ff14, 0.7, 18);
+      pl.position.set(p.x, 1.4, p.z);
+      scene.add(pl); scatter.push(pl);
+      flickerLights.push({l:pl, ph:Math.random()*6.28});
+      const gs = glowSprite(ps*3.2, 0.5);
+      gs.position.set(p.x, 0.8, p.z);
+      scene.add(gs); scatter.push(gs);
+    }
+  }
+  // hazard sign posts
+  for(let i=0;i<8;i++){
+    const p = rndPos(20, WORLD-20);
+    const post = new THREE.Group();
+    const pole = new THREE.Mesh(geo.cyl, M(0x4a4a46)); pole.scale.set(0.08,1.4,0.08); pole.position.y=1.4; post.add(pole);
+    const sign = new THREE.Mesh(geo.box, M(0xf5c518,{emissive:0x332800})); sign.scale.set(1.1,0.8,0.08); sign.position.y=2.6; post.add(sign);
+    const stripe = new THREE.Mesh(geo.box, M(0x141210)); stripe.scale.set(1.1,0.18,0.09); stripe.position.y=2.35; post.add(stripe);
+    const decal = new THREE.Mesh(geo.plane, new THREE.MeshLambertMaterial({map:TEX.bio}));
+    decal.scale.set(0.7,0.7,1); decal.position.set(0,2.65,-0.05); decal.rotation.y=Math.PI; post.add(decal);
+    post.traverse(m=>{ if(m.isMesh) m.castShadow = true; });
+    post.position.set(p.x,0,p.z); post.rotation.y = Math.random()*6.28;
+    addProp(post);
+  }
+  // smokestacks on the horizon
+  for(let i=0;i<6;i++){
+    const p = rndPos(WORLD-40, WORLD-8);
+    const stack = new THREE.Mesh(geo.cyl, M(0x1c2022));
+    stack.scale.set(2.2, 28, 2.2); stack.position.set(p.x, 14, p.z);
+    stack.castShadow = true;
+    addProp(stack);
+    colliders.push({kind:"circle", x:p.x, z:p.z, r:2.5});
+  }
+  // rubble
+  for(let i=0;i<24;i++){
+    const p = rndPos(12, WORLD-15);
+    const r = new THREE.Mesh(geo.sphere, M(0x3a3c38));
+    const s = 0.4+Math.random()*1.2;
+    r.scale.set(s, s*0.55, s);
+    r.position.set(p.x, s*0.25, p.z);
+    addProp(r);
+  }
+
+  // ---- hive mines (multiple per zone) ----
+  const nHives = HIVES_PER_ZONE[area-1];
+  const perHiveHp = Math.round(z.hiveHp * 0.65 * (1 + (area-1)*0.05));
+  for(let hI=0; hI<nHives; hI++){
+    const hg = new THREE.Group();
+    const mound = new THREE.Mesh(geo.cone, M(0x3a3626)); mound.scale.set(7, 9, 7); mound.position.y = 4.5; hg.add(mound);
+    const mound2 = new THREE.Mesh(geo.cone, M(0x2c2a1c)); mound2.scale.set(5, 11, 5); mound2.position.set(2.5, 5.5, -2); hg.add(mound2);
+    const holes = [];
+    for(let i=0;i<6;i++){
+      const hole = new THREE.Mesh(geo.sphere, M(0x9acd32, {emissive:0x4a8a0a}));
+      hole.scale.setScalar(0.8+Math.random()*0.5);
+      const a = i/6*Math.PI*2;
+      hole.position.set(Math.cos(a)*4.2, 1.2+Math.random()*3.5, Math.sin(a)*4.2);
+      hg.add(hole); holes.push(hole);
+    }
+    // place away from other hives
+    let pos, tries = 0;
+    do { pos = rndPos(55, 100); tries++; }
+    while(tries < 30 && hives.some(o=>o.mesh.position.distanceTo(pos) < 45));
+    mound.castShadow = true; mound2.castShadow = true;
+    const hGlow = glowSprite(14, 0.5); hGlow.position.y = 5; hg.add(hGlow);
+    hg.position.copy(pos);
+    resolveCollisions(hg.position, 12);
+    scene.add(hg);
+    const hObj = {mesh:hg, hitMeshes:[mound,mound2], holes:holes, glow:hGlow,
+      pulse:Math.random()*6.28, hp:perHiveHp, maxHp:perHiveHp, spawnT:1.5+hI, cap:z.cap};
+    mound.userData.entity = {kind:"hive", ref:hObj};
+    mound2.userData.entity = {kind:"hive", ref:hObj};
+    hives.push(hObj);
+  }
+
+  // ---- supply store kiosk (near spawn, marked by a green beacon) ----
+  {
+    const sg = new THREE.Group();
+    const bodyS = new THREE.Mesh(geo.box, M(0x2a2f2a)); bodyS.scale.set(1.6,2.4,1.2); bodyS.position.y=1.2; sg.add(bodyS);
+    const face = new THREE.Mesh(geo.plane, new THREE.MeshLambertMaterial({color:0x0c1408, emissive:0x2fae12, emissiveIntensity:1.1}));
+    face.scale.set(1.2,1.4,1); face.position.set(0,1.4,-0.62); sg.add(face);
+    const signS = new THREE.Mesh(geo.box, M(0xf5c518,{emissive:0x443300})); signS.scale.set(1.7,0.4,0.2); signS.position.y=2.7; sg.add(signS);
+    const beacon = new THREE.Mesh(geo.cyl, new THREE.MeshLambertMaterial({color:0x39ff14, emissive:0x2fae12, transparent:true, opacity:0.35}));
+    beacon.scale.set(0.35, 30, 0.35); beacon.position.y = 15; sg.add(beacon);
+    const bGlow = glowSprite(6, 0.6); bGlow.position.y = 3.2; sg.add(bGlow);
+    sg.traverse(m=>{ if(m.isMesh) m.castShadow = true; });
+    sg.position.set(10, 0, 48);
+    scene.add(sg);
+    colliders.push({kind:"circle", x:10, z:48, r:1.4});
+    shop = {mesh:sg, pos:new THREE.Vector3(10,0,48)};
+  }
+
+  // reset player
+  player.pos.set(0,0,60);
+  player.velY=0; player.onGround=true;
+  yaw = Math.atan2(hives[0].mesh.position.x - 0, hives[0].mesh.position.z - 60) + Math.PI;
+
+  // ambient starter bugs
+  const roster = z.roster;
+  for(let i=0;i<6+area*2;i++){
+    spawnBug(roster[Math.floor(Math.random()*roster.length)], rndPos(25, 80));
+  }
+
+  $("zoneTitle").textContent = z.title;
+  updateObjective();
+  updateHud();
+  showBanner(z.title, "DESTROY " + nHives + " HIVE MINES \u2022 STORE AT THE GREEN BEACON");
+}
+function aliveHives(){ return hives.filter(h=>h.hp>0); }
+function updateObjective(){
+  const left = aliveHives().length;
+  let t;
+  if(left>1) t = "Destroy the HIVE MINES — " + left + " remaining. Bugs keep spawning until they're gone.";
+  else if(left===1) t = "One HIVE MINE left — crack it open and face what crawls out.";
+  else if(boss) t = "Exterminate " + ZONES[area-1].bossName + "!";
+  else t = "Zone clear!";
+  $("objText").textContent = t;
+}
+
+/* ---------- bug factory ---------- */
+function makeBugMesh(type, t, isBoss){
+  const g = new THREE.Group();
+  const legs = [];
+  const c = isBoss ? 0x9b1111 : t.color;
+  const body = M(c), darkm = M(0x111111);
+  let hit;
+  if(type==="beetle"){
+    hit = new THREE.Mesh(geo.sphere, body); hit.scale.set(1.4,0.9,1.7); hit.position.y=0.9; g.add(hit);
+    const head = new THREE.Mesh(geo.sphere, darkm); head.scale.set(0.5,0.4,0.5); head.position.set(0,0.6,-1.5); g.add(head);
+    const horn = new THREE.Mesh(geo.cone, darkm); horn.scale.set(0.15,0.9,0.15); horn.position.set(0,1.1,-1.7); horn.rotation.x=-0.6; g.add(horn);
+  } else if(type==="wasp"){
+    hit = new THREE.Mesh(geo.sphere, body); hit.scale.set(0.7,0.7,0.9); hit.position.y=0; g.add(hit);
+    const abd = new THREE.Mesh(geo.cone, body); abd.scale.set(0.6,1.3,0.6); abd.rotation.x=Math.PI/2; abd.position.set(0,0,1.1); g.add(abd);
+    const sting = new THREE.Mesh(geo.cone, darkm); sting.scale.set(0.12,0.5,0.12); sting.rotation.x=Math.PI/2; sting.position.set(0,0,1.9); g.add(sting);
+    const wingM = M(0xffffff, {transparent:true, opacity:0.5});
+    const w1 = new THREE.Mesh(geo.plane, wingM); w1.scale.set(1.4,0.5,1); w1.position.set(-0.8,0.4,0); w1.rotation.x=-Math.PI/2; g.add(w1);
+    const w2 = w1.clone(); w2.position.x=0.8; g.add(w2);
+    g.userData.wings=[w1,w2];
+  } else if(type==="spider"){
+    hit = new THREE.Mesh(geo.sphere, body); hit.scale.set(1.0,0.8,1.2); hit.position.y=0.8; g.add(hit);
+    const head = new THREE.Mesh(geo.sphere, darkm); head.scale.set(0.5,0.45,0.5); head.position.set(0,0.7,-1.1); g.add(head);
+    for(let i=0;i<8;i++){
+      const leg = new THREE.Mesh(geo.box, darkm); leg.scale.set(0.08,0.08,1.6);
+      const side = i<4?-1:1; const k = i%4;
+      leg.position.set(side*0.9, 0.5, -0.8+k*0.55);
+      leg.rotation.y = side*0.7; leg.rotation.z = side*0.5;
+      g.add(leg); legs.push(leg);
+    }
+  } else { // ants
+    hit = new THREE.Mesh(geo.sphere, body); hit.scale.set(0.55,0.5,0.7); hit.position.set(0,0.5,0); g.add(hit);
+    const abd = new THREE.Mesh(geo.sphere, body); abd.scale.set(0.6,0.55,0.85); abd.position.set(0,0.5,0.95); g.add(abd);
+    const head = new THREE.Mesh(geo.sphere, body); head.scale.set(0.4,0.35,0.4); head.position.set(0,0.5,-0.75); g.add(head);
+    const j1 = new THREE.Mesh(geo.cone, darkm); j1.scale.set(0.06,0.35,0.06); j1.position.set(-0.15,0.45,-1.05); j1.rotation.x=1.9; g.add(j1);
+    const j2 = j1.clone(); j2.position.x=0.15; g.add(j2);
+    for(let i=0;i<6;i++){
+      const leg = new THREE.Mesh(geo.box, darkm); leg.scale.set(0.05,0.05,1.0);
+      const side = i<3?-1:1; const k=i%3;
+      leg.position.set(side*0.45,0.3,-0.4+k*0.45); leg.rotation.y=side*0.8;
+      g.add(leg); legs.push(leg);
+    }
+  }
+  // glowing toxic eyes — every mutant gets them
+  const eyeM = M(0x39ff14, {emissive:0x2fae12});
+  const eyePos = {beetle:[0,0.75,-1.6], wasp:[0,0.15,-0.7], spider:[0,0.8,-1.25], ant:[0,0.6,-0.85]};
+  const ep = eyePos[type] || eyePos.ant;
+  const e1 = new THREE.Mesh(geo.sphere, eyeM); e1.scale.setScalar(type==="beetle"?0.14:0.1);
+  e1.position.set(ep[0]-0.14, ep[1], ep[2]); g.add(e1);
+  const e2 = e1.clone(); e2.position.x = ep[0]+0.14; g.add(e2);
+  // hp bar
+  const barBg = new THREE.Mesh(geo.plane, new THREE.MeshBasicMaterial({color:0x111111}));
+  barBg.scale.set(1.6,0.16,1);
+  const barFg = new THREE.Mesh(geo.plane, new THREE.MeshBasicMaterial({color:0x57d955}));
+  barFg.scale.set(1.55,0.11,1); barFg.position.z = 0.01;
+  const barG = new THREE.Group(); barG.add(barBg); barG.add(barFg);
+  barG.position.y = (type==="beetle"?2.4:2.0) * (isBoss?2.2:1);
+  barG.visible = false;
+  g.add(barG);
+  g.userData.bar = barG; g.userData.barFg = barFg;
+  g.userData.legs = legs;
+  g.traverse(m=>{ if(m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) m.castShadow = true; });
+  return {group:g, hit:hit};
+}
+function spawnBug(type, pos, isBoss){
+  const t = BUGTYPES[type];
+  const pm = phaseMult();
+  const {group, hit} = makeBugMesh(type, t, isBoss);
+  const scale = t.size * (isBoss?2.4:1) * (0.9+Math.random()*0.2);
+  group.scale.setScalar(scale);
+  group.position.copy(pos);
+  scene.add(group);
+  const bug = {
+    kind:"bug", type:type, isBoss:!!isBoss,
+    name: isBoss ? ZONES[area-1].bossName : t.name,
+    hp: t.hp*pm*(isBoss?12:1), maxHp: t.hp*pm*(isBoss?12:1),
+    dmg: t.dmg*pm*(isBoss?1.8:1),
+    speed: t.speed*(isBoss?0.85:1)*(0.85+Math.random()*0.3),
+    range: t.range*scale, coin:t.coin*(isBoss?25:1),
+    flies: !!t.flies, mesh:group, hitMesh:hit,
+    atkT: Math.random(), showBarT:0, wob:Math.random()*6.28
+  };
+  hit.userData.entity = bug;
+  bugs.push(bug);
+  if(isBoss){ boss = bug; $("bossName").textContent = bug.name; $("bossWrap").style.display="block"; }
+  return bug;
+}
+
+/* ---------- pickups ---------- */
+const PICKUPS = {
+  coin:    {color:0xf5c518, geo:"coin",   label:null},
+  stim:    {color:0x7CFC00, geo:"cyl",    label:"STIM +50% HP"},
+  medkit:  {color:0xffffff, geo:"box",    label:"MEDKIT — FULL HP"},
+  battery: {color:0x3fa9ff, geo:"box",    label:"SHIELD CELL +50"},
+  bigbatt: {color:0x0055ff, geo:"box",    label:"MEGA CELL — FULL SHIELD"},
+  ammo:    {color:0x999999, geo:"box",    label:"AMMO"},
+  nade:    {color:0x4a7a2a, geo:"sphere", label:"+1 RAID GRENADE"},
+  limb:    {color:0xff00ff, geo:"cone",   label:null}
+};
+function dropPickup(kind, pos){
+  const d = PICKUPS[kind];
+  let mesh;
+  if(d.geo==="coin"){ mesh = new THREE.Mesh(geo.coin, M(d.color,{emissive:0x664e00})); }
+  else if(d.geo==="cyl"){ mesh = new THREE.Mesh(geo.cyl, M(d.color,{emissive:0x225500})); mesh.scale.set(0.16,0.55,0.16); }
+  else if(d.geo==="sphere"){ mesh = new THREE.Mesh(geo.sphere, M(d.color)); mesh.scale.setScalar(0.3); }
+  else if(d.geo==="cone"){ mesh = new THREE.Mesh(geo.cone, M(d.color,{emissive:0x550055})); mesh.scale.set(0.35,0.8,0.35); }
+  else {
+    mesh = new THREE.Mesh(geo.box, M(d.color));
+    mesh.scale.set(kind==="bigbatt"?0.6:0.4, 0.3, kind==="medkit"?0.5:0.25);
+  }
+  mesh.position.copy(pos); mesh.position.y = 0.6;
+  scene.add(mesh);
+  pickups.push({kind:kind, mesh:mesh, t:Math.random()*6.28, ttl: kind==="coin"?25:40});
+}
+function rollDrops(bug){
+  dropPickup("coin", bug.mesh.position.clone().add(new THREE.Vector3((Math.random()-0.5), 0, (Math.random()-0.5))));
+  if(bug.isBoss){
+    for(let i=0;i<14;i++) dropPickup("coin", bug.mesh.position.clone().add(new THREE.Vector3((Math.random()-0.5)*6, 0, (Math.random()-0.5)*6)));
+    dropPickup("limb", bug.mesh.position.clone());
+    return;
+  }
+  const r = Math.random();
+  const p = bug.mesh.position.clone().add(new THREE.Vector3((Math.random()-0.5)*2,0,(Math.random()-0.5)*2));
+  if(r<0.13) dropPickup("stim", p);
+  else if(r<0.18) dropPickup("medkit", p);
+  else if(r<0.30) dropPickup("battery", p);
+  else if(r<0.34) dropPickup("bigbatt", p);
+  else if(r<0.48) dropPickup("ammo", p);
+  else if(r<0.55) dropPickup("nade", p);
+}
+function collectPickup(pu){
+  sfxPickup();
+  const w2 = weapons[1], w3 = weapons[2], nades = weapons[4];
+  switch(pu.kind){
+    case "coin": player.coins += (area); break;
+    case "stim": player.hp = Math.min(player.maxHp, player.hp + player.maxHp*0.5); toast("STIM +50% HP"); break;
+    case "medkit": player.hp = player.maxHp; toast("MEDKIT — FULL HP"); break;
+    case "battery": player.shield = Math.min(player.maxShield, player.shield+50); toast("SHIELD CELL +50","var(--shield-blue)"); break;
+    case "bigbatt": player.shield = player.maxShield; toast("MEGA CELL — FULL SHIELD","var(--shield-blue)"); break;
+    case "ammo": w2.reserve += 60; w3.reserve += 12; toast("AMMO RESTOCKED","#ccc"); break;
+    case "nade": nades.count += 1; toast("+1 RAID GRENADE"); break;
+    case "limb": {
+      const idx = area-1;
+      const limb = LIMBS[idx];
+      limb.apply(); player.limbs.push(idx);
+      exoSel = idx;
+      attachLimbVisual(idx);
+      renderLimbs(); updateExoHud();
+      toast("EXO-LIMB GRAFTED — PRESS [Q]: " + limb.active, "#ff66ff");
+      feed("Grafted " + limb.label);
+      feed("[Q] " + limb.active + " — " + limb.activeDesc);
+      break;
+    }
+  }
+  updateHud();
+}
+function renderLimbs(){
+  $("limbs").innerHTML = player.limbs.map(i=>"&#9656; "+LIMBS[i].label).join("<div></div>");
+}
+
+/* ---------- combat ---------- */
+const raycaster = new THREE.Raycaster();
+function aimDir(){
+  const d = new THREE.Vector3(0,0,-1);
+  d.applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+  return d;
+}
+// Exact direction of the on-screen crosshair (true camera forward) —
+// guarantees shots land where the crosshair sits.
+function camDir(){
+  const d = new THREE.Vector3();
+  camera.getWorldDirection(d);
+  return d;
+}
+// Classic third-person aiming: the crosshair is FIXED at screen center and
+// every shot travels straight down the camera's view, exactly like Fortnite
+// or Helldivers. Moving the mouse turns the camera; the reticle never moves.
+const _aimVec = new THREE.Vector2(0,0);
+function aimRay(){
+  raycaster.setFromCamera(_aimVec, camera);
+  return {origin: raycaster.ray.origin.clone(), dir: raycaster.ray.direction.clone()};
+}
+function muzzlePos(){
+  return player.pos.clone().add(new THREE.Vector3(0,0.95,0));
+}
+function targetsList(){
+  const list = bugs.map(b=>b.hitMesh);
+  aliveHives().forEach(h=>list.push(...h.hitMeshes));
+  return list;
+}
+function fireGun(w){
+  if(w.mag<=0){ tryReload(); return; }
+  w.mag--;
+  sfxGun(curWeapon);
+  const mp = muzzlePos();
+  const ray = aimRay();
+  const origin = ray.origin;
+  const base = ray.dir;
+  // muzzle flash: sparks + a quick light pop
+  emitDir(pools.spark, mp.x, mp.y, mp.z, base.x, base.y, base.z, curWeapon===2?14:5, 9, 5, 0.06, 0.16);
+  flashLight.position.copy(mp);
+  flashLight.intensity = curWeapon===2 ? 3.2 : 1.8;
+  if(curWeapon===2) addShake(0.22, 0.16);
+  for(let p=0;p<w.pellets;p++){
+    const dir = base.clone();
+    dir.x += (Math.random()-0.5)*w.spread*2;
+    dir.y += (Math.random()-0.5)*w.spread*2;
+    dir.z += (Math.random()-0.5)*w.spread*2;
+    dir.normalize();
+    raycaster.set(origin, dir);
+    raycaster.far = 150;
+    const hits = raycaster.intersectObjects(targetsList(), false);
+    let end = origin.clone().add(dir.clone().multiplyScalar(120));
+    if(hits.length){
+      end = hits[0].point;
+      const ent = hits[0].object.userData.entity;
+      if(ent && ent.kind==="hive") emit(pools.spark, end.x, end.y, end.z, 5, 4, 3, 0.15, 0.4);
+      else emit(pools.splat, end.x, end.y, end.z, 5, 3.5, 3, 0.25, 0.7);
+      damageEntity(ent, w.dmg * player.dmgMult);
+    }
+    tracers.push(makeTracer(mp, end));
+  }
+  player.gunMesh.position.z = -0.14; // recoil
+  if(w.mag===0 && w.reserve>0) tryReload();  // hands-free reload
+  updateHud();
+}
+function makeTracer(a,b){
+  const g = new THREE.BufferGeometry().setFromPoints([a,b]);
+  const line = new THREE.Line(g, new THREE.LineBasicMaterial({color:0xfff2a0, transparent:true, opacity:0.9}));
+  scene.add(line);
+  return {mesh:line, ttl:0.07};
+}
+function fireMelee(w){
+  sfxSwat();
+  const dir = aimRay().dir; dir.y = 0; dir.normalize();
+  let hitAny = false;
+  bugs.forEach(b=>{
+    const to = b.mesh.position.clone().sub(player.pos); to.y=0;
+    const dist = to.length();
+    if(dist < w.range + b.range){
+      to.normalize();
+      if(to.dot(dir) > 0.4){
+        const bp = b.mesh.position;
+        emit(pools.splat, bp.x, bp.y+0.5, bp.z, 8, 4, 4, 0.25, 0.7);
+        damageEntity(b, w.dmg * player.meleeMult * player.dmgMult);
+        hitAny = true;
+      }
+    }
+  });
+  aliveHives().forEach(h=>{
+    const d = h.mesh.position.clone().sub(player.pos); d.y=0;
+    if(d.length() < w.range + 7){ damageEntity({kind:"hive", ref:h}, w.dmg*player.meleeMult); hitAny=true; }
+  });
+  player.gunMesh.rotation.x = -1.1;
+  if(hitAny) hitmark();
+}
+function throwGrenade(w){
+  if(w.count<=0){ toast("NO GRENADES","var(--danger)"); return; }
+  w.count--;
+  sfxThrow();
+  const dir = aimRay().dir;
+  const mesh = new THREE.Mesh(geo.sphere, M(0x3a5a1a));
+  mesh.scale.setScalar(0.22);
+  mesh.position.copy(muzzlePos());
+  scene.add(mesh);
+  grenades.push({mesh:mesh, vel: dir.multiplyScalar(22).add(new THREE.Vector3(0,6,0)), ttl:4});
+  updateHud();
+}
+function spawnCloud(pos){
+  const mesh = new THREE.Mesh(geo.sphere, new THREE.MeshLambertMaterial({color:0x7CFC00, transparent:true, opacity:0.34, emissive:0x1c4400}));
+  mesh.position.copy(pos); mesh.position.y = 1.2;
+  mesh.scale.setScalar(1);
+  scene.add(mesh);
+  clouds.push({mesh:mesh, ttl:5, radius:1});
+  emit(pools.splat, pos.x, 1.2, pos.z, 40, 8, 6, 0.5, 1.2);
+  emit(pools.spark, pos.x, 1.2, pos.z, 20, 7, 5, 0.2, 0.6);
+  addShake(0.35, 0.3);
+  sfxCloud();
+  // detonation burst — grenades should out-damage bullets on impact
+  bugs.slice().forEach(b=>{
+    if(b.mesh.position.distanceTo(pos) < 6) damageEntity(b, 90*player.dmgMult);
+  });
+  aliveHives().forEach(h=>{
+    if(h.mesh.position.distanceTo(pos) < 10) damageEntity({kind:"hive", ref:h}, 80);
+  });
+  feed("RAID cloud deployed");
+}
+function damageEntity(ent, dmg){
+  if(!ent) return;
+  if(ent.kind==="hive"){
+    const h = ent.ref;
+    if(!h || h.hp<=0) return;
+    h.hp -= dmg;
+    hitmark();
+    sfxHive();
+    const alive = aliveHives();
+    // the boss crawls out of the LAST hive once it's badly cracked
+    if(!bossSpawned && alive.length===1 && alive[0]===h && h.hp < h.maxHp*0.55){
+      bossSpawned = true;
+      const z = ZONES[area-1];
+      spawnBug(z.boss, h.mesh.position.clone().add(rndPos(6,10)), true);
+      sfxBoss();
+      addShake(0.8, 0.9);
+      toast(z.bossName + " EMERGES!", "var(--danger)");
+      feed(z.bossName + " has emerged from the hive");
+    }
+    if(h.hp<=0){
+      h.hp = 0;
+      h.holes.forEach(x=>x.visible=false);
+      if(h.glow) h.glow.visible = false;
+      h.mesh.scale.set(1, 0.45, 1);
+      emit(pools.spark, h.mesh.position.x, 3, h.mesh.position.z, 60, 9, 8, 0.5, 1.2);
+      emit(pools.splat, h.mesh.position.x, 3, h.mesh.position.z, 40, 7, 6, 0.6, 1.4);
+      addShake(0.5, 0.5);
+      const left = aliveHives().length;
+      player.coins += 40*area;
+      if(left>0){
+        toast("HIVE DESTROYED — " + left + " LEFT");
+        feed("Hive mine destroyed. " + left + " remaining");
+      } else {
+        toast("ALL HIVE MINES DESTROYED!");
+        feed("Final hive destroyed — no more reinforcements");
+        // safety: if the last hive was nuked before the boss appeared
+        if(!bossSpawned){
+          bossSpawned = true;
+          const z = ZONES[area-1];
+          spawnBug(z.boss, h.mesh.position.clone().add(rndPos(6,10)), true);
+          toast(z.bossName + " EMERGES!", "var(--danger)");
+        }
+        checkZoneClear();
+      }
+    }
+    updateObjective(); updateHud();
+    return;
+  }
+  // bug
+  ent.hp -= dmg;
+  ent.showBarT = 3;
+  hitmark();
+  sfxSquish();
+  if(ent.hp<=0) killBug(ent);
+  else if(ent.isBoss) updateHud();
+}
+function killBug(bug){
+  const i = bugs.indexOf(bug);
+  if(i<0) return;
+  bugs.splice(i,1);
+  player.kills++;
+  sfxDeathSquish();
+  const bp = bug.mesh.position;
+  emit(pools.splat, bp.x, bp.y+0.6, bp.z, bug.isBoss?90:22, bug.isBoss?9:5, 5, 0.5, 1.3);
+  if(bug.isBoss) addShake(0.6, 0.6);
+  updateHud();
+  rollDrops(bug);
+  // corpse flip
+  bug.mesh.rotation.z = Math.PI;
+  bug.mesh.position.y += 0.3;
+  corpses.push({mesh:bug.mesh, ttl:6});
+  if(bug.isBoss){
+    boss = null;
+    $("bossWrap").style.display="none";
+    toast(bug.name + " EXTERMINATED!");
+    feed(bug.name + " exterminated");
+    checkZoneClear();
+  }
+  updateObjective();
+}
+function checkZoneClear(){
+  if(aliveHives().length===0 && bossSpawned && !boss){
+    setTimeout(()=>{ if(state==="play") zoneClear(); }, 1200);
+  }
+}
+function hurtPlayer(dmg){
+  if(invulnT>0) return;
+  sfxHurt();
+  dmg *= (1-player.resist);
+  if(player.shield>0){
+    const s = Math.min(player.shield, dmg);
+    player.shield -= s; dmg -= s;
+  }
+  player.hp -= dmg;
+  lastHurt = 0;
+  $("vignette").style.opacity = Math.min(1, 0.35 + (1-player.hp/player.maxHp)*0.6);
+  if(player.hp<=0){ player.hp=0; die(); }
+  updateHud();
+}
+
+/* ---------- weapon helpers ---------- */
+function tryReload(){
+  const w = weapons[curWeapon];
+  if(w.type!=="gun" || reloading>0 || w.mag===w.magSize || w.reserve<=0) return;
+  reloading = w.reload;
+  sfxReload();
+  toast("RELOADING...","#ccc");
+}
+function finishReload(){
+  const w = weapons[curWeapon];
+  if(w.type!=="gun") return;
+  const need = w.magSize - w.mag;
+  const take = Math.min(need, w.reserve);
+  w.mag += take;
+  if(w.reserve!==Infinity) w.reserve -= take;
+  updateHud();
+}
+function switchWeapon(i){
+  if(i===curWeapon) return;
+  curWeapon = i; reloading = 0; fireCooldown = 0.15;
+  if(player.weaponModels) player.weaponModels.forEach((m,k)=>m.visible = (k===i));
+  toast(weapons[i].name, "var(--haz-yellow)");
+  updateHud();
+}
+
+/* ---------- exo-limb abilities ---------- */
+function cycleExo(){
+  if(player.limbs.length<2) return;
+  const cur = player.limbs.indexOf(exoSel);
+  exoSel = player.limbs[(cur+1) % player.limbs.length];
+  updateExoHud();
+  toast("EXO SELECTED: " + LIMBS[exoSel].active, "#ff9dff");
+}
+function useExo(){
+  if(!player.limbs.length){ toast("NO EXO-LIMBS YET — BOSSES DROP THEM", "#ff9dff"); return; }
+  if(!player.limbs.includes(exoSel)) exoSel = player.limbs[player.limbs.length-1];
+  if(exoCd[exoSel]>0){ toast(LIMBS[exoSel].active + " RECHARGING — " + exoCd[exoSel].toFixed(1) + "s", "#ff9dff"); return; }
+  const L = LIMBS[exoSel];
+  exoCd[exoSel] = L.cd;
+  if(exoSel===0){ // mandible slam
+    let n = 0;
+    bugs.slice().forEach(b=>{
+      if(b.mesh.position.distanceTo(player.pos) < 7){ damageEntity(b, 130*player.meleeMult*player.dmgMult); n++; }
+    });
+    aliveHives().forEach(h=>{
+      if(h.mesh.position.distanceTo(player.pos) < 11) damageEntity({kind:"hive", ref:h}, 90);
+    });
+    emit(pools.splat, player.pos.x, 0.5, player.pos.z, 40, 9, 4, 0.4, 1.0);
+    addShake(0.5, 0.4);
+    toast("MANDIBLE SLAM!" + (n ? " ("+n+" HIT)" : ""), "#ff9dff");
+  } else if(exoSel===1){
+    invulnT = 3; toast("HEAT SHELL — IMMUNE FOR 3s", "#ff9dff");
+  } else if(exoSel===2){
+    player.shield = Math.min(player.maxShield, player.shield+60);
+    toast("OVERCHARGE +60 SHIELD", "var(--shield-blue)");
+  } else if(exoSel===3){
+    const d = camDir(); d.y = 0; d.normalize();
+    player.pos.add(d.multiplyScalar(10));
+    const lim = WORLD-4;
+    player.pos.x = Math.max(-lim, Math.min(lim, player.pos.x));
+    player.pos.z = Math.max(-lim, Math.min(lim, player.pos.z));
+    resolveCollisions(player.pos, 0.6);
+    toast("WING DASH!", "#ff9dff");
+  } else if(exoSel===4){
+    frenzyT = 5; toast("FRENZY — FIRE RATE UP 5s", "#ff9dff");
+  }
+  updateExoHud();
+  updateHud();
+}
+function updateExoHud(){
+  const e = $("exoHud");
+  if(!player.limbs.length){ e.innerHTML=""; return; }
+  if(!player.limbs.includes(exoSel)) exoSel = player.limbs[player.limbs.length-1];
+  const L = LIMBS[exoSel], cd = exoCd[exoSel];
+  e.innerHTML = "EXO <b>[Q]</b> " + L.active + " — " + (cd>0 ? cd.toFixed(1)+"s" : "READY") +
+    (player.limbs.length>1 ? " &nbsp;<b>[T]</b> SWITCH" : "");
+}
+
+/* ---------- supply store ---------- */
+function nearShop(){ return shop && state==="play" && player.pos.distanceTo(shop.pos) < 4.5; }
+function openShop(){
+  state = "shop";
+  document.exitPointerLock();
+  renderShop();
+  showOverlay("shopScreen");
+}
+function closeShop(){
+  state = "play";
+  showOverlay(null);
+  lockPointer();
+}
+function renderShop(){
+  $("shopCoins").textContent = "Bounty: " + player.coins + " ¢";
+  const grid = $("shopGrid");
+  grid.innerHTML = "";
+  Object.keys(upgrades).forEach(k=>{
+    const u = upgrades[k];
+    const div = document.createElement("div");
+    div.className = "shopitem";
+    div.innerHTML = "<h4>"+u.name+(u.flat?"":" &nbsp;Lv "+u.lvl)+"</h4><p>"+u.desc+"</p>";
+    const btn = document.createElement("button");
+    btn.textContent = "BUY — " + u.cost + " ¢";
+    btn.disabled = player.coins < u.cost;
+    btn.onclick = ()=>buyUpgrade(k);
+    div.appendChild(btn);
+    grid.appendChild(div);
+  });
+}
+function buyUpgrade(k){
+  const u = upgrades[k];
+  if(player.coins < u.cost) return;
+  player.coins -= u.cost;
+  if(k==="dmg") player.dmgMult += 0.15;
+  else if(k==="spd") player.speedMult += 0.10;
+  else if(k==="dura"){ player.maxHp += 25; player.hp = Math.min(player.maxHp, player.hp+25); }
+  else if(k==="ammo"){ weapons[1].reserve += 90; weapons[2].reserve += 18; }
+  else if(k==="nade"){ weapons[4].count += 1; }
+  if(!u.flat){ u.lvl++; u.cost = Math.round(u.cost*1.6/5)*5; }
+  renderShop(); updateHud();
+}
+
+/* ---------- HUD ---------- */
+function updateHud(){
+  $("hpFill").style.width = (player.hp/player.maxHp*100)+"%";
+  $("shFill").style.width = (player.shield/player.maxShield*100)+"%";
+  $("hpLbl").textContent = Math.ceil(player.hp);
+  $("shLbl").textContent = Math.ceil(player.shield);
+  $("coinVal").textContent = player.coins;
+  $("killVal").textContent = player.kills;
+  const w = weapons[curWeapon];
+  $("weaponName").textContent = w.name;
+  if(w.type==="gun"){
+    $("ammo").innerHTML = w.mag + " <small>/ " + (w.reserve===Infinity?"∞":w.reserve) + "</small>";
+  } else if(w.type==="grenade"){
+    $("ammo").innerHTML = w.count + " <small>CANS</small>";
+  } else {
+    $("ammo").innerHTML = "—";
+  }
+  $("slots").innerHTML = weapons.map((ww,i)=> (i===curWeapon?"<b>["+ww.key+"]</b>":"["+ww.key+"]")).join(" ");
+  if(hives.length){
+    const tot = hives.reduce((s,h)=>s+h.hp,0), mx = hives.reduce((s,h)=>s+h.maxHp,0);
+    $("hiveFill").style.width = (tot/mx*100)+"%";
+    $("hiveLbl").textContent = "Hives ("+aliveHives().length+" left)";
+  }
+  if(boss) $("bossFill").style.width = (boss.hp/boss.maxHp*100)+"%";
+}
+
+/* ---------- state transitions ---------- */
+function showOverlay(id){
+  ["menu","pauseScreen","deadScreen","clearScreen","winScreen","shopScreen"].forEach(x=>$(x).style.display="none");
+  if(id) $(id).style.display="flex";
+  $("hud").style.display = id ? "none" : "block";
+}
+function startGame(){
+  initAudio();
+  area = 1;
+  player.hp=100;player.maxHp=100;player.shield=100;player.maxShield=100;
+  player.coins=0;player.kills=0;player.limbs=[];
+  player.meleeMult=1;player.dmgMult=1;player.resist=0;player.speedMult=1;
+  weapons[0].mag=12; weapons[1].mag=30; weapons[1].reserve=150;
+  weapons[2].mag=6; weapons[2].reserve=24; weapons[4].count=3;
+  if(player.exoAnchor) while(player.exoAnchor.children.length) player.exoAnchor.remove(player.exoAnchor.children[0]);
+  curWeapon = 0;
+  if(player.weaponModels) player.weaponModels.forEach((m,k)=>m.visible=(k===0));
+  exoSel = 0; exoCd = [0,0,0,0,0]; invulnT = 0; frenzyT = 0;
+  sprintOn = false;
+  $("sprintInd").textContent = "SPRINT OFF — TAP SHIFT";
+  $("sprintInd").className = "stencil";
+  Object.values(upgrades).forEach(u=>{ u.lvl = 0; u.cost = u.base; });
+  updateExoHud();
+  renderLimbs();
+  buildZone();
+  state="play";
+  showOverlay(null);
+  lockPointer();
+}
+function die(){
+  state="dead";
+  document.exitPointerLock();
+  $("deadStats").innerHTML = "Bugs exterminated: <b>"+player.kills+"</b> &nbsp;|&nbsp; Bounty: <b>"+player.coins+" ¢</b> &nbsp;|&nbsp; Zone reached: <b>"+area+"</b>";
+  showOverlay("deadScreen");
+}
+function zoneClear(){
+  state="clear";
+  document.exitPointerLock();
+  $("clearSub").textContent = ZONES[area-1].title + " — exterminated";
+  const last = player.limbs[player.limbs.length-1];
+  $("clearLimb").textContent = last!==undefined
+    ? "Grafted: " + LIMBS[last].label + "  |  Press [Q] in the field to use " + LIMBS[last].active
+    : "";
+  if(area>=MAX_AREA){
+    $("winStats").innerHTML = "Total kills: <b>"+player.kills+"</b> &nbsp;|&nbsp; Final bounty: <b>"+player.coins+" ¢</b>";
+    showOverlay("winScreen");
+    state="win";
+  } else {
+    showOverlay("clearScreen");
+  }
+}
+function nextZone(){
+  initAudio();
+  area++;
+  player.hp = Math.min(player.maxHp, player.hp + 50);
+  player.shield = player.maxShield;
+  buildZone();
+  state="play";
+  showOverlay(null);
+  lockPointer();
+  toast(ZONES[area-1].title, "var(--haz-yellow)");
+}
+function retryZone(){
+  initAudio();
+  player.hp = player.maxHp; player.shield = player.maxShield;
+  weapons[1].reserve = Math.max(weapons[1].reserve, 90);
+  weapons[2].reserve = Math.max(weapons[2].reserve, 12);
+  weapons[4].count = Math.max(weapons[4].count, 2);
+  buildZone();
+  state="play";
+  showOverlay(null);
+  lockPointer();
+}
+
+/* ---------- input ---------- */
+addEventListener("keydown", e=>{
+  keys[e.code]=true;
+  if(e.code==="KeyE" && state==="shop"){ closeShop(); return; }
+  if(e.code==="Escape" && state==="play" && !wasLocked){ state="pause"; showOverlay("pauseScreen"); return; }
+  if(state!=="play") return;
+  if((e.code==="ShiftLeft"||e.code==="ShiftRight") && !e.repeat){
+    sprintOn = !sprintOn;
+    const si = $("sprintInd");
+    si.textContent = sprintOn ? "SPRINT ON" : "SPRINT OFF — TAP SHIFT";
+    si.className = "stencil" + (sprintOn ? " on" : "");
+  }
+  if(e.code==="KeyM") toggleMute();
+  if(e.code==="KeyR") tryReload();
+  if(e.code==="KeyQ") useExo();
+  if(e.code==="KeyT") cycleExo();
+  if(e.code==="KeyE" && nearShop()) openShop();
+  const map={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4};
+  if(map[e.code]!==undefined) switchWeapon(map[e.code]);
+});
+addEventListener("keyup", e=>keys[e.code]=false);
+addEventListener("mousedown", e=>{
+  if(e.target && e.target.id==="pauseBtn") return;
+  if(e.button===0) mouseDown=true;
+  if(e.button===2 && state==="play") useExo();
+});
+addEventListener("mouseup", e=>{ if(e.button===0) mouseDown=false; });
+addEventListener("contextmenu", e=>e.preventDefault());
+addEventListener("wheel", e=>{
+  if(state!=="play") return;
+  const dir = e.deltaY > 0 ? 1 : -1;
+  switchWeapon((curWeapon + dir + weapons.length) % weapons.length);
+}, {passive:true});
+addEventListener("mousemove", e=>{
+  cursorNdc.x = (e.clientX / innerWidth) * 2 - 1;
+  cursorNdc.y = (e.clientY / innerHeight) * 2 - 1;
+  if(state!=="play") return;
+  // moving the mouse turns the camera; the crosshair stays pinned at center
+  yaw   -= e.movementX*0.0022;
+  pitch -= e.movementY*0.0022;
+  pitch = Math.max(-1.2, Math.min(0.6, pitch));
+});
+document.addEventListener("pointerlockchange", ()=>{
+  const locked = document.pointerLockElement===renderer.domElement;
+  if(wasLocked && !locked && state==="play"){
+    state="pause"; showOverlay("pauseScreen");
+  }
+  wasLocked = locked;
+});
+document.addEventListener("pointerlockerror", ()=>{
+  plFailed = true;
+  if(state==="play") feed("Pointer lock unavailable — using free mouse-look");
+});
+// clicking the game view re-attempts pointer lock (harmless if blocked)
+addEventListener("click", ()=>{ if(state==="play") lockPointer(); });
+// P also pauses, for browsers where pointer lock (and Esc-to-pause) is blocked
+addEventListener("keydown", e=>{
+  if(e.code==="KeyP" && state==="play"){ state="pause"; showOverlay("pauseScreen"); }
+});
+$("startBtn").onclick = startGame;
+$("retryBtn").onclick = retryZone;
+$("nextBtn").onclick = nextZone;
+$("againBtn").onclick = startGame;
+$("shopClose").onclick = closeShop;
+$("pauseBtn").onclick = (e)=>{
+  e.stopPropagation();
+  if(state==="play"){ state="pause"; showOverlay("pauseScreen"); }
+};
+$("resumeBtn").onclick = ()=>{
+  state="play"; showOverlay(null);
+  lockPointer();
+};
+addEventListener("resize", ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- update loop ---------- */
+function updatePlayer(dt){
+  const w = weapons[curWeapon];
+
+  // edge-assist (only when pointer lock is blocked): if the cursor is pinned
+  // against the edge of the screen, keep turning that way so aiming never sticks.
+  // Everywhere else, aiming is pure 1:1 mouse movement.
+  if(!wasLocked){
+    const edge = 0.90;
+    if(Math.abs(cursorNdc.x) > edge){
+      const depth = (Math.abs(cursorNdc.x)-edge)/(1-edge);
+      yaw -= Math.sign(cursorNdc.x) * depth * 2.6 * dt;
+    }
+    if(Math.abs(cursorNdc.y) > edge){
+      const depth = (Math.abs(cursorNdc.y)-edge)/(1-edge);
+      pitch -= Math.sign(cursorNdc.y) * depth * 1.6 * dt;
+      pitch = Math.max(-1.2, Math.min(0.6, pitch));
+    }
+  }
+
+  // exo-limb timers
+  for(let i=0;i<exoCd.length;i++) if(exoCd[i]>0) exoCd[i] = Math.max(0, exoCd[i]-dt);
+  if(invulnT>0) invulnT -= dt;
+  if(frenzyT>0) frenzyT -= dt;
+  if(player.limbs.length) updateExoHud();
+
+  // supply store prompt
+  if(nearShop()){
+    const pr = $("prompt"); pr.style.display="block"; pr.textContent="[E] OPEN SUPPLY STORE";
+  } else $("prompt").style.display="none";
+
+  // move
+  const f = new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const r = new THREE.Vector3(-f.z,0,f.x);
+  const mv = new THREE.Vector3();
+  if(keys["KeyW"]) mv.add(f);
+  if(keys["KeyS"]) mv.sub(f);
+  if(keys["KeyD"]) mv.add(r);
+  if(keys["KeyA"]) mv.sub(r);
+  const sprint = sprintOn || keys["ShiftLeft"] || keys["ShiftRight"];
+  if(mv.lengthSq()>0){
+    mv.normalize().multiplyScalar(player.speed * (sprint?1.55:1) * player.speedMult * dt);
+    player.pos.add(mv);
+  }
+  const lim = WORLD-4;
+  player.pos.x = Math.max(-lim, Math.min(lim, player.pos.x));
+  player.pos.z = Math.max(-lim, Math.min(lim, player.pos.z));
+  resolveCollisions(player.pos, 0.6);
+
+  // jump/gravity
+  if(keys["Space"] && player.onGround){ player.velY = 8.5; player.onGround=false; }
+  player.velY -= 24*dt;
+  player.pos.y += player.velY*dt;
+  if(player.pos.y<=0){ player.pos.y=0; player.velY=0; player.onGround=true; }
+
+  // mesh + camera
+  player.mesh.position.copy(player.pos);
+  player.mesh.rotation.y = yaw;
+  player.gunMesh.position.z += (-0.3 - player.gunMesh.position.z)*12*dt;
+  player.gunMesh.rotation.x += ((pitch*0.9) - player.gunMesh.rotation.x)*10*dt;
+
+  // subtle run bob
+  const moving = keys["KeyW"]||keys["KeyA"]||keys["KeyS"]||keys["KeyD"];
+  if(moving && player.onGround)
+    player.mesh.position.y = player.pos.y + Math.abs(Math.sin(gameT*(sprint?13:9)))*0.07;
+
+  const camOff = new THREE.Vector3(0.7, 1.8, 3.8).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+  camera.position.copy(player.pos).add(camOff);
+  if(camera.position.y < 0.4) camera.position.y = 0.4;
+  const look = player.pos.clone().add(new THREE.Vector3(0,1.1,0)).add(aimDir().multiplyScalar(10));
+  camera.lookAt(look);
+  if(shakeT > 0){
+    shakeT -= dt;
+    const f = Math.max(0, shakeT/shakeDur) * shakeMag;
+    camera.position.x += (Math.random()-0.5)*f;
+    camera.position.y += (Math.random()-0.5)*f;
+    camera.position.z += (Math.random()-0.5)*f;
+    if(shakeT<=0) shakeMag = 0;
+  }
+  // shadow-casting sun follows the player so shadows are always crisp nearby
+  sunLight.position.set(player.pos.x+40, 80, player.pos.z+20);
+  sunLight.target.position.set(player.pos.x, 0, player.pos.z);
+
+  // fire
+  fireCooldown -= dt;
+  if(reloading>0){
+    reloading -= dt;
+    if(reloading<=0) finishReload();
+  } else if(mouseDown && fireCooldown<=0 && state==="play"){
+    const rateMul = frenzyT>0 ? 0.55 : 1;
+    if(w.type==="gun"){ fireGun(w); fireCooldown=w.rate*rateMul; if(!w.auto) mouseDown=false; }
+    else if(w.type==="melee"){ fireMelee(w); fireCooldown=w.rate*rateMul; mouseDown=false; }
+    else if(w.type==="grenade"){ throwGrenade(w); fireCooldown=w.rate; mouseDown=false; }
+  }
+
+  lastHurt += dt;
+  if(lastHurt>1.2) $("vignette").style.opacity = 0;
+}
+function updateBugs(dt){
+  const z = ZONES[area-1];
+  // hive spawners — each live hive pumps out bugs under a shared cap
+  const interval = Math.max(1.2, 4.0 - area*0.35);
+  aliveHives().forEach(h=>{
+    h.spawnT -= dt;
+    if(h.spawnT<=0 && bugs.length < h.cap){
+      h.spawnT = interval;
+      const type = z.roster[Math.floor(Math.random()*z.roster.length)];
+      spawnBug(type, h.mesh.position.clone().add(rndPos(4,9)));
+    }
+  });
+  bugs.forEach(b=>{
+    b.wob += dt*8;
+    const to = player.pos.clone().sub(b.mesh.position); to.y=0;
+    const dist = to.length();
+    to.normalize();
+    b.mesh.rotation.y = Math.atan2(to.x, to.z) + Math.PI;
+    if(dist > b.range*0.9){
+      b.mesh.position.add(to.multiplyScalar(b.speed*dt));
+      if(!b.flies) resolveCollisions(b.mesh.position, 0.7);
+    }
+    if(b.flies){
+      b.mesh.position.y = 2.2 + Math.sin(b.wob*0.7)*0.8 + (dist<6 ? -1.4 : 0);
+      if(b.mesh.userData.wings) b.mesh.userData.wings.forEach((w,i)=>{
+        w.rotation.z = Math.sin(b.wob*9+i)*0.9;
+        w.material.opacity = 0.3 + 0.25*Math.abs(Math.sin(b.wob*9));
+      });
+    } else {
+      b.mesh.position.y = Math.abs(Math.sin(b.wob))*0.08;
+      const legs = b.mesh.userData.legs;
+      if(legs) for(let li=0; li<legs.length; li++)
+        legs[li].rotation.x = Math.sin(b.wob*2.4 + li*1.7)*0.45;
+    }
+    // attack
+    b.atkT -= dt;
+    if(dist < b.range + 0.8 && b.atkT<=0){
+      b.atkT = 1.1;
+      hurtPlayer(b.dmg);
+    }
+    // hp bar
+    if(b.showBarT>0){
+      b.showBarT -= dt;
+      b.mesh.userData.bar.visible = true;
+      b.mesh.userData.bar.lookAt(camera.position);
+      b.mesh.userData.barFg.scale.x = 1.55 * Math.max(0.01, b.hp/b.maxHp);
+    } else b.mesh.userData.bar.visible = false;
+  });
+}
+function updateProjectiles(dt){
+  for(let i=tracers.length-1;i>=0;i--){
+    const t = tracers[i]; t.ttl -= dt;
+    t.mesh.material.opacity = Math.max(0, t.ttl/0.07);
+    if(t.ttl<=0){ scene.remove(t.mesh); tracers.splice(i,1); }
+  }
+  for(let i=grenades.length-1;i>=0;i--){
+    const g = grenades[i];
+    g.vel.y -= 20*dt;
+    g.mesh.position.add(g.vel.clone().multiplyScalar(dt));
+    g.ttl -= dt;
+    if(g.mesh.position.y<=0.2 || g.ttl<=0){
+      spawnCloud(g.mesh.position);
+      scene.remove(g.mesh); grenades.splice(i,1);
+    }
+  }
+  for(let i=clouds.length-1;i>=0;i--){
+    const c = clouds[i]; c.ttl -= dt;
+    c.radius = Math.min(8.5, c.radius + dt*6);
+    c.mesh.scale.setScalar(c.radius);
+    c.mesh.material.opacity = 0.34 * Math.min(1, c.ttl/1.5);
+    // chemical DoT — bugs hate RAID
+    bugs.slice().forEach(b=>{
+      if(b.mesh.position.distanceTo(c.mesh.position) < c.radius + b.range){
+        damageEntity(b, 95*dt*player.dmgMult);
+      }
+    });
+    aliveHives().forEach(h=>{
+      if(h.mesh.position.distanceTo(c.mesh.position) < c.radius+7){
+        damageEntity({kind:"hive", ref:h}, 80*dt);
+      }
+    });
+    if(c.ttl<=0){ scene.remove(c.mesh); clouds.splice(i,1); }
+  }
+  for(let i=corpses.length-1;i>=0;i--){
+    const c = corpses[i]; c.ttl -= dt;
+    if(c.ttl<1) c.mesh.position.y -= dt*0.6;
+    if(c.ttl<=0){ scene.remove(c.mesh); corpses.splice(i,1); }
+  }
+}
+function updatePickups(dt){
+  for(let i=pickups.length-1;i>=0;i--){
+    const p = pickups[i];
+    p.t += dt*3; p.ttl -= dt;
+    p.mesh.rotation.y = p.t;
+    p.mesh.position.y = 0.6 + Math.sin(p.t)*0.12;
+    const d = p.mesh.position.distanceTo(player.pos.clone().setY(0.6));
+    if(p.kind==="coin" && d<5){
+      const to = player.pos.clone().setY(0.6).sub(p.mesh.position).normalize();
+      p.mesh.position.add(to.multiplyScalar(dt*10));
+    }
+    if(d<1.6){
+      collectPickup(p);
+      scene.remove(p.mesh); pickups.splice(i,1);
+      continue;
+    }
+    if(p.ttl<=0){ scene.remove(p.mesh); pickups.splice(i,1); }
+  }
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if(state==="play"){
+    gameT += dt;
+    updatePlayer(dt);
+    updateBugs(dt);
+    updateProjectiles(dt);
+    updatePickups(dt);
+    updatePools(dt);
+    // hives breathe while alive
+    hives.forEach(h=>{
+      if(h.hp>0){
+        const sc = 1 + Math.sin(gameT*2 + h.pulse)*0.03;
+        h.mesh.scale.set(sc, sc, sc);
+      }
+    });
+    // toxic puddle lights flicker
+    for(let i=0;i<flickerLights.length;i++){
+      const fl = flickerLights[i];
+      fl.l.intensity = 0.55 + 0.3*Math.sin(gameT*7 + fl.ph) + 0.15*Math.sin(gameT*23 + fl.ph*3);
+    }
+    if(flashLight.intensity > 0)
+      flashLight.intensity = Math.max(0, flashLight.intensity - 26*dt);
+  }
+  renderer.render(scene, camera);
+}
+
+initScene();
+updateHud();
+loop();
+})();
+</script>
+</body>
+</html>
