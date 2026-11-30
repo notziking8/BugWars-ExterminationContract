@@ -57,7 +57,7 @@ end
 function PS.pos(P: any): Vector3?
 	local hrp = P.hrp
 	if hrp and hrp.Parent then
-		return hrp.Position
+		return hrp.CFrame.Position
 	end
 	return nil
 end

@@ -242,7 +242,7 @@ local function streetLamp(parent: Instance, cf: CFrame, lit: boolean)
 	local arm = Build.part(parent, Vector3.new(0.6, 0.6, 6), cf * CFrame.new(0, 17.6, -2.8), METAL, Enum.Material.Metal)
 	local head = Build.part(parent, Vector3.new(2, 0.8, 3), cf * CFrame.new(0, 17.4, -5.6), if lit then Color3.fromRGB(255, 220, 150) else METAL, if lit then Enum.Material.Neon else Enum.Material.Metal)
 	if lit then
-		Build.light(head, "SpotLight", Color3.fromRGB(255, 200, 130), 3, 48, { Face = Enum.NormalId.Bottom, Angle = 95, Shadows = true })
+		Build.light(head, "SpotLight", Color3.fromRGB(255, 200, 130), 3, 48, { Face = Enum.NormalId.Bottom, Angle = 95, Shadows = false })
 	end
 	arm.CastShadow = false
 	Colliders.addCircle(cf.Position.X, cf.Position.Z, 0.8, 18)

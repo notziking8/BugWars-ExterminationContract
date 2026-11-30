@@ -77,6 +77,18 @@ src/client/            (StarterPlayerScripts.Client)
   HUD, Menus, UI (style kit), Sound, Store
 ```
 
+## Automated tests (no Studio needed)
+`tests/` holds a headless harness that runs the real game scripts under
+[Lune](https://github.com/lune-org/lune) (`cargo install lune`). Lune checks every property name
+against Roblox's API database.
+```
+rojo build -o build/BugWars.rbxlx
+lune run tests/server_test 400 2   # 2 bot exterminators play for 400 simulated seconds
+lune run tests/client_test          # builds HUD + every menu/screen, renders bugs, plays every effect
+```
+In the server test the bots clear Zone 1 end-to-end (C4 on every mine, breach, Broodmother,
+salvage, extraction vote) and roll into Zone 2.
+
 ## Sounds
 Roblox needs uploaded audio, so `src/client/Sound.luau` uses built-in stand-ins.
 To use better sounds, find them in the Creator Store (Toolbox → Audio) and paste their

@@ -335,7 +335,7 @@ local function destroyHive(h: any)
 				d.Color = Color3.fromRGB(30, 30, 24)
 				d.Material = Enum.Material.Slate
 			else
-				d.CFrame = d.CFrame - Vector3.new(0, d.Position.Y * 0.55, 0)
+				d.CFrame = d.CFrame - Vector3.new(0, d.CFrame.Position.Y * 0.55, 0)
 				d.Color = d.Color:Lerp(Color3.fromRGB(20, 20, 16), 0.5)
 			end
 		end

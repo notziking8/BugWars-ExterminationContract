@@ -1,7 +1,6 @@
 -- Loot on the ground: bounty coins, salvage, stims, medkits, shield cells, ammo,
 -- grenades, battlefield powerups and field-hardware crates. Same drop table as the
 -- prototype's rollDrops(). Whoever walks over a pickup gets it.
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -50,7 +49,7 @@ function Pickups.drop(kind: string, pos: Vector3, meta: any?)
 	end
 	local m = Models.pickup(kind, pos, color)
 	m:SetAttribute("Kind", kind)
-	CollectionService:AddTag(m, "Pickup")
+	m:AddTag("Pickup")
 	m.Parent = container()
 	local entry = {
 		kind = kind,

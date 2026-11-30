@@ -111,7 +111,7 @@ local function onFire(player: Player, slot: number, data: any)
 		return
 	end
 	local t = PS().now()
-	local hrpPos = P.hrp.Position
+	local hrpPos = P.hrp.CFrame.Position
 	local origin = data.o
 	local dir = data.d
 	if typeof(origin) ~= "Vector3" or typeof(dir) ~= "Vector3" or dir.Magnitude < 0.5 then
@@ -276,7 +276,7 @@ local function useExo(player: Player, slot: string)
 	end
 	P.exoReadyAt[slot] = t + d.cd
 	player:SetAttribute("ExoReady_" .. slot, P.exoReadyAt[slot])
-	local p = P.hrp.Position
+	local p = P.hrp.CFrame.Position
 	local look = Util.flat(P.hrp.CFrame.LookVector)
 	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
 
