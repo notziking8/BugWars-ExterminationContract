@@ -1,0 +1,106 @@
+-- 2D collision for the server-side bug simulation (same idea as the prototype's
+-- resolveCollisions). Buildings register oriented boxes, props register circles.
+-- A coarse grid keeps lookups cheap with 50+ bugs on the field.
+local Colliders = {}
+
+local CELL = 64
+type Box = { kind: "box", cx: number, cz: number, ux: number, uz: number, hx: number, hz: number, h: number }
+type Circle = { kind: "circle", x: number, z: number, r: number, h: number }
+type Col = Box | Circle
+
+local all: { Col } = {}
+local grid: { [number]: { Col } } = {}
+
+local function key(ix: number, iz: number): number
+	return ix * 4096 + iz
+end
+
+local function insert(c: Col, minX: number, minZ: number, maxX: number, maxZ: number)
+	table.insert(all, c)
+	for ix = math.floor(minX / CELL), math.floor(maxX / CELL) do
+		for iz = math.floor(minZ / CELL), math.floor(maxZ / CELL) do
+			local k = key(ix, iz)
+			local cell = grid[k]
+			if not cell then
+				cell = {}
+				grid[k] = cell
+			end
+			table.insert(cell, c)
+		end
+	end
+end
+
+function Colliders.clear()
+	table.clear(all)
+	table.clear(grid)
+end
+
+-- footprint of a box: CFrame (yaw only is used) and X/Z size in studs
+function Colliders.addBox(cf: CFrame, sx: number, sz: number, h: number?)
+	local look = cf.RightVector
+	local c: Box = {
+		kind = "box",
+		cx = cf.Position.X,
+		cz = cf.Position.Z,
+		ux = look.X,
+		uz = look.Z,
+		hx = sx / 2,
+		hz = sz / 2,
+		h = h or 20,
+	}
+	local r = math.sqrt(c.hx * c.hx + c.hz * c.hz)
+	insert(c, c.cx - r, c.cz - r, c.cx + r, c.cz + r)
+end
+
+function Colliders.addCircle(x: number, z: number, r: number, h: number?)
+	local c: Circle = { kind = "circle", x = x, z = z, r = r, h = h or 10 }
+	insert(c, x - r, z - r, x + r, z + r)
+end
+
+-- push a point out of every collider it overlaps; returns the corrected point
+function Colliders.resolve(pos: Vector3, r: number): Vector3
+	local x, z = pos.X, pos.Z
+	local cell = grid[key(math.floor(x / CELL), math.floor(z / CELL))]
+	if not cell then
+		return pos
+	end
+	for _, c in cell do
+		if c.kind == "circle" then
+			local dx, dz = x - c.x, z - c.z
+			local min = c.r + r
+			local d2 = dx * dx + dz * dz
+			if d2 < min * min then
+				local d = math.sqrt(d2)
+				if d < 1e-3 then
+					dx, dz, d = 1, 0, 1
+				end
+				x = c.x + dx / d * min
+				z = c.z + dz / d * min
+			end
+		else
+			-- into box-local space (u = right axis, v = perpendicular)
+			local dx, dz = x - c.cx, z - c.cz
+			local lu = dx * c.ux + dz * c.uz
+			local lv = -dx * c.uz + dz * c.ux
+			local ex, ez = c.hx + r, c.hz + r
+			if math.abs(lu) < ex and math.abs(lv) < ez then
+				local pu, pv = ex - math.abs(lu), ez - math.abs(lv)
+				if pu < pv then
+					lu = if lu >= 0 then ex else -ex
+				else
+					lv = if lv >= 0 then ez else -ez
+				end
+				x = c.cx + lu * c.ux - lv * c.uz
+				z = c.cz + lu * c.uz + lv * c.ux
+			end
+		end
+	end
+	return Vector3.new(x, pos.Y, z)
+end
+
+function Colliders.blocked(x: number, z: number, r: number): boolean
+	local p = Vector3.new(x, 0, z)
+	return (Colliders.resolve(p, r) - p).Magnitude > 0.05
+end
+
+return Colliders

@@ -1,0 +1,6 @@
+std = "rbx"
+
+[lints]
+shadowing = "allow"
+unused_variable = "warn"
+multiple_statements = "allow"
