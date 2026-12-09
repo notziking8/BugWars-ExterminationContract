@@ -346,15 +346,20 @@ local function move(b: any, dir: Vector3, dist: number)
 		return
 	end
 	local got = Colliders.resolve(want, b.radius * 0.6)
-	-- if a wall ate most of the step, slide around it
+	-- if a wall ate most of the step, slide along it: whichever way gets furthest
+	-- toward where it was heading (ties go to the bug's own side, so it doesn't dither)
 	if (got - b.pos).Magnitude < dist * 0.35 then
 		local side = if (b.id % 2 == 0) then 1 else -1
-		for _, ang in { 0.9 * side, -0.9 * side, 1.6 * side } do
+		local bestScore = -math.huge
+		for _, ang in { 0.9 * side, -0.9 * side, 1.6 * side, -1.6 * side } do
 			local alt = b.pos + Util.rotY(dir, ang) * dist
 			local g2 = Colliders.resolve(alt, b.radius * 0.6)
-			if (g2 - b.pos).Magnitude > dist * 0.5 then
-				got = g2
-				break
+			local mv = g2 - b.pos
+			if mv.Magnitude > dist * 0.5 then
+				local score = mv.X * dir.X + mv.Z * dir.Z + (if ang * side > 0 then dist * 0.05 else 0)
+				if score > bestScore then
+					bestScore, got = score, g2
+				end
 			end
 		end
 	end
@@ -508,6 +513,31 @@ function Bugs.tick(dt: number)
 			end
 		end
 
+		-- wedged against something? follow a local flow field out for a few seconds
+		local nav = b.nav
+		if not b.flies and not b.isBoss and nav.level == 0 and not nav.climbTo then
+			if nav.detourT then
+				nav.detourT -= dt
+				if nav.detourT <= 0 then
+					nav.detourT, nav.win = nil, nil
+				else
+					local p, wp = Nav.detour(nav, b.pos, moveTarget)
+					moveTarget, waypoint = p, waypoint or wp
+				end
+			end
+			nav.chkT = (nav.chkT or 0) + dt
+			if nav.chkT >= 1 then
+				local reach = if b.ranged then b.standoff else b.range * 0.9
+				local far = Util.dist2D(moveTarget, b.pos) > reach + 3
+				if far and not nav.detourT and nav.chkPos and Util.dist2D(nav.chkPos, b.pos) < 1.5 then
+					nav.detourT, nav.win = 3, nil
+				end
+				nav.chkT, nav.chkPos = 0, b.pos
+			end
+		else
+			nav.detourT, nav.win, nav.chkPos = nil, nil, nil
+		end
+
 		local to = Vector3.new(moveTarget.X - b.pos.X, 0, moveTarget.Z - b.pos.Z)
 		local dist = to.Magnitude
 		if dist > 0.01 then
@@ -567,7 +597,6 @@ function Bugs.tick(dt: number)
 		b.pos = Ground.clamp(b.pos, 6) -- also stands it on the ground
 
 		-- up and down inside buildings: climb the stairwell, drop if it walks out a floor up
-		local nav = b.nav
 		if nav.level > 0 and Nav.at(b.pos.X, b.pos.Z, 0) ~= nav.bld then
 			nav.level, nav.climbTo, nav.bld = 0, nil, nil
 		end

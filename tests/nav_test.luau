@@ -157,4 +157,37 @@ for _, b in Nav.buildings() do
 	end
 end
 assert(#failed == 0, "bugs could not reach the player in: " .. table.concat(failed, ", "))
+
+-- props in the street: a lone bug behind a car or barrier (any angle, any side) must
+-- get around it. Runs last: it wipes the colliders.
+local Colliders = svc("Colliders")
+local cx, cz = 0, 250
+local stuck, total = 0, 0
+for ang = 0, 165, 15 do
+	for _, len in { 16, 26 } do
+		for lat = -14, 14, 4 do
+			Colliders.clear()
+			Colliders.addBox(CFrame.new(cx, 0, cz) * CFrame.Angles(0, math.rad(ang), 0), len, 8, 6)
+			Bugs.clearAll()
+			local bug = Bugs.spawn("worker", Colliders.resolve(Vector3.new(cx + lat, 0, cz + 9), 2.5))
+			local goal = Vector3.new(cx + lat * 0.3 + 4, 3, cz - 18)
+			local ok = false
+			for _ = 1, 10 * 30 do -- about 3 s in the open; the worst detours take 6-7 s
+				hold(goal)
+				H.step(1 / 30)
+				if math.sqrt((bug.pos.X - goal.X) ^ 2 + (bug.pos.Z - goal.Z) ^ 2) < 7 then
+					ok = true
+					break
+				end
+			end
+			total += 1
+			if not ok then
+				stuck += 1
+				print(string.format("  stuck behind a %d-stud box at %d degrees, start offset %d: bug at %.1f, %.1f", len, ang, lat, bug.pos.X - cx, bug.pos.Z - cz))
+			end
+		end
+	end
+end
+print(string.format("  props: %d/%d bugs got around a box", total - stuck, total))
+assert(stuck == 0, "bugs got stuck behind props")
 print("ERRORS:", #H.errors)

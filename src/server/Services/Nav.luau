@@ -100,6 +100,26 @@ local function field(g: Grid, goal: number): { number }
 	return f
 end
 
+local function centre(g: Grid, k: number, y: number): Vector3
+	local i, j = (k - 1) % g.nx, (k - 1) // g.nx
+	return Vector3.new(g.x0 + (i + 0.5) * CELL, y, g.z0 + (j + 0.5) * CELL)
+end
+
+-- straight line from a to b crosses only open cells (cells off the grid count as open)
+local function seen(g: Grid, a: Vector3, b: Vector3): boolean
+	local dx, dz = b.X - a.X, b.Z - a.Z
+	local n = math.ceil(math.sqrt(dx * dx + dz * dz) / (CELL * 0.25))
+	for s = 1, n do
+		local t = s / n
+		local i = math.floor((a.X + dx * t - g.x0) / CELL)
+		local j = math.floor((a.Z + dz * t - g.z0) / CELL)
+		if i >= 0 and j >= 0 and i < g.nx and j < g.nz and not g.free[j * g.nx + i + 1] then
+			return false
+		end
+	end
+	return true
+end
+
 -- a point a few cells along the shortest path from `from` to `to` inside building b
 local function stepToward(b: any, from: Vector3, to: Vector3): Vector3
 	local g = gridFor(b)
@@ -114,8 +134,11 @@ local function stepToward(b: any, from: Vector3, to: Vector3): Vector3
 	if f[start] == math.huge then
 		return to -- unreachable on this plan: let the walls sort it out
 	end
+	-- walk a few cells down the field, then aim at the furthest one in plain sight:
+	-- aiming past a corner would push the bug into it
+	local path = {}
 	local k = start
-	for _ = 1, 3 do
+	for _ = 1, 4 do
 		if f[k] == 0 then
 			break
 		end
@@ -136,12 +159,36 @@ local function stepToward(b: any, from: Vector3, to: Vector3): Vector3
 			break
 		end
 		k = best
+		table.insert(path, k)
 	end
-	if f[k] == 0 then
+	if #path == 0 then
 		return to
 	end
-	local i, j = (k - 1) % g.nx, (k - 1) // g.nx
-	return Vector3.new(g.x0 + (i + 0.5) * CELL, to.Y, g.z0 + (j + 0.5) * CELL)
+	for n = #path, 1, -1 do
+		local kk = path[n]
+		local p = if f[kk] == 0 then to else centre(g, kk, to.Y)
+		if n == 1 or seen(g, from, p) then
+			return p
+		end
+	end
+	return to
+end
+
+-- a bug that stops making progress (wedged against props, or in a pocket of wall and
+-- junk) gets a flow field over a small window around it and its goal, kept for the detour
+function Nav.detour(state: any, bugPos: Vector3, goal: Vector3): (Vector3, boolean)
+	local w = state.win
+	if not w then
+		local half = math.clamp(math.max(math.abs(goal.X - bugPos.X), math.abs(goal.Z - bugPos.Z)) / 2 + 12, 16, 40)
+		local mx, mz = (bugPos.X + goal.X) / 2, (bugPos.Z + goal.Z) / 2
+		-- keep the bug well inside the window even when the goal is far away
+		mx = math.clamp(mx, bugPos.X - half + 8, bugPos.X + half - 8)
+		mz = math.clamp(mz, bugPos.Z - half + 8, bugPos.Z + half - 8)
+		w = { cx = mx, cz = mz, hw = half, hd = half }
+		state.win = w
+	end
+	local p = stepToward(w, bugPos, goal)
+	return p, p ~= goal
 end
 
 function Nav.clear()
