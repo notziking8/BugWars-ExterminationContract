@@ -15,6 +15,8 @@ local Build = require(Shared.Build)
 local Config = require(Shared.Config)
 local Ground = require(Shared.Ground)
 local Colliders = require(script.Parent.Colliders)
+local Nav = require(script.Parent.Nav)
+local B14Buildings = require(script.Parent.B14Buildings)
 
 local WorldB14 = {}
 
@@ -151,18 +153,12 @@ local function rounds(parent: Instance, D: any)
 	end
 end
 
-local function buildings(parent: Instance, D: any, kit: any)
+local function buildings(parent: Instance, D: any)
+	-- walk-in buildings ported from the Blender generator (doors, floors, stairs, roofs)
+	B14Buildings.build(parent, D.buildings)
 	for _, b in D.buildings do
-		local x, z, w, h, d = b.pos.X, b.pos.Z, b.size.X, b.size.Y, b.size.Z
-		if b.style == "warehouse" then
-			kit.warehouse(parent, x, z, w, d, nil)
-		elseif b.style == "military" then
-			kit.warehouse(parent, x, z, w, d, "QUARANTINE ZONE B-14")
-		else
-			kit.ruinedTower(parent, x, z, w, d, h, "streets")
-		end
 		if b.style == "facility" then
-			local sign = Build.part(parent, Vector3.new(w * 0.5, 9, 0.4), CFrame.new(x, h * 0.7, z + d / 2 + 0.4), Y, Enum.Material.SmoothPlastic, { CanCollide = false })
+			local sign = Build.part(parent, Vector3.new(b.size.X * 0.4, 9, 0.4), CFrame.new(b.pos.X, b.size.Y * 0.75, b.pos.Z + b.size.Z / 2 + 1.4), Y, Enum.Material.SmoothPlastic, { CanCollide = false })
 			Build.sign(sign, Enum.NormalId.Back, "B-14 RESEARCH FACILITY", BLACK, Y, "QUARANTINE IN EFFECT")
 		end
 	end
@@ -461,7 +457,8 @@ function WorldB14.build(map: Folder, _zone: any, kit: any): any
 	edge.Name = "Edge"
 	edge.Parent = map
 
-	buildings(structures, D, kit)
+	Nav.clear()
+	buildings(structures, D)
 	rounds(structures, D)
 	helipad(structures, D)
 	polylineParts(structures, D.overpass.points, D.overpass.height, 12, 1.5, true)

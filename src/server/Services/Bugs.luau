@@ -11,6 +11,7 @@ local Util = require(Shared.Util)
 local Ground = require(Shared.Ground)
 local State = require(script.Parent.State)
 local Colliders = require(script.Parent.Colliders)
+local Nav = require(script.Parent.Nav)
 
 local Bugs = {}
 local S = Config.S
@@ -87,6 +88,8 @@ function Bugs.spawn(typeId: string, pos: Vector3, isBoss: boolean?): any
 		target = nil,
 		patrol = nil,
 		lastHitBy = nil,
+		nav = { level = 0 } :: any, -- building / floor / stair-climb state (see Nav)
+		liftY = nil :: number?, -- height while up a floor of a building
 	}
 	table.insert(State.bugs, b)
 	State.bugById[id] = b
@@ -472,10 +475,15 @@ function Bugs.tick(dt: number)
 		end
 		local chasing = ppos ~= nil
 		local moveTarget: Vector3
+		local waypoint = false
 		local distToPlayer = if ppos then Util.dist2D(ppos, b.pos) else math.huge
 
 		if chasing then
 			moveTarget = Vector3.new(ppos.X, 0, ppos.Z)
+			if not b.flies and not b.isBoss then
+				-- doors, stairwells and floors of walk-in buildings
+				moveTarget, waypoint = Nav.route(b.nav, b.pos, moveTarget, ppos.Y - 3)
+			end
 		else
 			-- everyone is inside the wire (or dead): prowl outside it
 			if not b.patrol or Util.dist2D(b.patrol, b.pos) < 5 * S then
@@ -530,7 +538,7 @@ function Bugs.tick(dt: number)
 			end
 		end
 
-		local stopDist = b.range * 0.9
+		local stopDist = if waypoint then 0.5 else b.range * 0.9
 		if b.ranged and ppos and moveTarget == Vector3.new(ppos.X, 0, ppos.Z) then
 			stopDist = b.standoff
 		end
@@ -557,6 +565,32 @@ function Bugs.tick(dt: number)
 			b.pos = Vector3.new(L.safe.pos.X + sdx / sd * smin, 0, L.safe.pos.Z + sdz / sd * smin)
 		end
 		b.pos = Ground.clamp(b.pos, 6) -- also stands it on the ground
+
+		-- up and down inside buildings: climb the stairwell, drop if it walks out a floor up
+		local nav = b.nav
+		if nav.level > 0 and Nav.at(b.pos.X, b.pos.Z, 0) ~= nav.bld then
+			nav.level, nav.climbTo, nav.bld = 0, nil, nil
+		end
+		if nav.climbTo and nav.bld then
+			local goal = if nav.climbTo == 0 then b.pos.Y else nav.bld.levels[nav.climbTo + 1]
+			local y = b.liftY or b.pos.Y
+			y += math.clamp(goal - y, -14 * dt, 14 * dt)
+			b.liftY = y
+			if math.abs(goal - y) < 0.05 then
+				nav.level, nav.climbTo = nav.climbTo, nil
+				if nav.level == 0 then
+					b.liftY = nil
+				end
+			end
+		elseif nav.level == 0 and b.liftY then
+			b.liftY -= 40 * dt -- falling
+			if b.liftY <= b.pos.Y then
+				b.liftY = nil
+			end
+		end
+		if b.liftY then
+			b.pos = Vector3.new(b.pos.X, math.max(b.pos.Y, b.liftY), b.pos.Z)
+		end
 
 		if b.flies then
 			b.y = (2.2 + math.sin(b.wob * 0.7) * 0.8 + (if dist < 6 * S then -1.4 else 0)) * S

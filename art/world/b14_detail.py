@@ -91,7 +91,7 @@ def stairs(mb, x, y, z0, fh, mat, along_y=True, width=6.0):
     rise = 0.9
     n = max(2, int(round((fh / 2) / rise)))
     rise = (fh / 2) / n
-    run = 1.6
+    run = 18.0 / n    # each flight spans the 18-stud well between the landings
     for flight in (0, 1):
         for k in range(n):
             zt = z0 + flight * fh / 2 + (k + 1) * rise

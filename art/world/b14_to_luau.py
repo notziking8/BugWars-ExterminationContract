@@ -164,7 +164,7 @@ def main(sec_dir, dst):
     o.append("}")
     o.append("D.buildings = {")
     for name, (cx, cy), (w, d), floors, fh, style, enter in L.BUILDINGS:
-        o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, size = Vector3.new({w}, {floors * fh}, {d}), floors = {floors}, style = "{style}" }},')
+        o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, size = Vector3.new({w}, {floors * fh}, {d}), floors = {floors}, floorHeight = {fh}, style = "{style}", enter = {"true" if enter else "false"} }},')
     o.append("}")
     o.append("D.rounds = {")
     for name, (cx, cy), r, h, style in L.ROUNDS:

@@ -58,7 +58,9 @@ West Gate. Importing the meshes swaps in the Blender look:
    (`B14_03_Buildings` and so on). The game finds them by the number in the name.
 3. Press Play. Each section is moved and scaled into place automatically, so it
    doesn't matter where the importer put it. The gray-box buildings turn invisible
-   but still do the collision, so for now the Blender interiors can't be walked into.
+   but still do the collision. They are built floor by floor with the same doors,
+   rooms, stairs and floors as the Blender buildings, so you can walk into the
+   imported buildings and climb them, and the bugs follow you in.
 
 ## 4. Publish
 

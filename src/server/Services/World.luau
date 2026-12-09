@@ -710,6 +710,7 @@ function World.clear()
 	end
 	workspace.Terrain:Clear()
 	Colliders.clear()
+	require(script.Parent.Nav).clear()
 end
 
 function World.build(zone: Config.ZoneInfo): Layout
