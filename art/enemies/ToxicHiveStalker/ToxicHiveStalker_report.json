@@ -1,0 +1,20 @@
+{
+  "name": "ToxicHiveStalker",
+  "ToxicHiveStalker_Body_tris": 11000,
+  "ToxicHiveStalker_Glow_tris": 2296,
+  "animations": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Lunge",
+    "Run",
+    "ToxicBurst",
+    "Walk"
+  ],
+  "bones": 44,
+  "meshes": [
+    "ToxicHiveStalker_Body",
+    "ToxicHiveStalker_Glow"
+  ]
+}

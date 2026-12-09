@@ -1,0 +1,20 @@
+{
+  "name": "AcidBrute",
+  "AcidBrute_Body_tris": 13698,
+  "AcidBrute_Glow_tris": 1372,
+  "animations": [
+    "AcidSpit",
+    "AcidSplash",
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Run",
+    "Walk"
+  ],
+  "bones": 44,
+  "meshes": [
+    "AcidBrute_Body",
+    "AcidBrute_Glow"
+  ]
+}

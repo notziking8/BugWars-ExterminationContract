@@ -1,0 +1,23 @@
+{
+  "name": "Broodmother",
+  "Broodmother_Body_tris": 12972,
+  "Broodmother_Legs_tris": 15344,
+  "Broodmother_Glow_tris": 4428,
+  "animations": [
+    "AcidSpray",
+    "Attack",
+    "BossSlam",
+    "Death",
+    "Hit",
+    "Idle",
+    "Run",
+    "Summon",
+    "Walk"
+  ],
+  "bones": 44,
+  "meshes": [
+    "Broodmother_Body",
+    "Broodmother_Legs",
+    "Broodmother_Glow"
+  ]
+}

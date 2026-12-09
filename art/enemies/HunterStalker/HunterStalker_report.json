@@ -1,0 +1,20 @@
+{
+  "name": "HunterStalker",
+  "HunterStalker_Body_tris": 12000,
+  "HunterStalker_Glow_tris": 1622,
+  "animations": [
+    "Attack",
+    "ClawCombo",
+    "Death",
+    "Hit",
+    "Idle",
+    "Pounce",
+    "Run",
+    "Walk"
+  ],
+  "bones": 44,
+  "meshes": [
+    "HunterStalker_Body",
+    "HunterStalker_Glow"
+  ]
+}

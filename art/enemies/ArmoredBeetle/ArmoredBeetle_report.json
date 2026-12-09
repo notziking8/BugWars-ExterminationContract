@@ -1,0 +1,21 @@
+{
+  "name": "ArmoredBeetle",
+  "ArmoredBeetle_Body_tris": 15578,
+  "ArmoredBeetle_Glow_tris": 776,
+  "animations": [
+    "ArmorBash",
+    "Attack",
+    "Charge",
+    "Death",
+    "Hit",
+    "Idle",
+    "MandibleSlam",
+    "Run",
+    "Walk"
+  ],
+  "bones": 32,
+  "meshes": [
+    "ArmoredBeetle_Body",
+    "ArmoredBeetle_Glow"
+  ]
+}

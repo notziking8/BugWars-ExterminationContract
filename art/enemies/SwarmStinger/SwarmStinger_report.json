@@ -1,0 +1,23 @@
+{
+  "name": "SwarmStinger",
+  "SwarmStinger_Body_tris": 4742,
+  "SwarmStinger_Glow_tris": 670,
+  "SwarmStinger_Wings_tris": 80,
+  "animations": [
+    "Attack",
+    "Death",
+    "Fly",
+    "Hit",
+    "Idle",
+    "Run",
+    "StingDive",
+    "VenomShot",
+    "Walk"
+  ],
+  "bones": 40,
+  "meshes": [
+    "SwarmStinger_Body",
+    "SwarmStinger_Glow",
+    "SwarmStinger_Wings"
+  ]
+}
