@@ -3,7 +3,8 @@
 -- their doors and stairwells are and how high each floor is. A bug chasing someone into
 -- a building heads for the nearest door; one chasing them upstairs goes to the
 -- stairwell and climbs it a floor at a time. Bugs that wander out of a building while
--- up a floor drop to the ground.
+-- up a floor drop to the ground. The main facility's basement is its own walking layer
+-- (Colliders layer "basement"): bugs go down its ramp after a player hiding there.
 local Nav = {}
 
 export type Door = { pos: Vector3, out: Vector3 }
@@ -19,6 +20,8 @@ export type Bld = {
 	levels: { number }, -- walkable heights: ground floor, upper floors..., roof
 }
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Ground = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ground"))
 local Colliders = require(script.Parent.Colliders)
 
 local list: { Bld } = {}
@@ -41,7 +44,7 @@ local function gridFor(b: any): Grid
 	local free = table.create(nx * nz, false)
 	for j = 0, nz - 1 do
 		for i = 0, nx - 1 do
-			free[j * nx + i + 1] = not Colliders.blocked(x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL, 1.0)
+			free[j * nx + i + 1] = not Colliders.blocked(x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL, 1.0, b.layer)
 		end
 	end
 	local g: Grid = { x0 = x0, z0 = z0, nx = nx, nz = nz, free = free, fields = {}, order = {} }
@@ -193,6 +196,7 @@ end
 
 function Nav.clear()
 	table.clear(list)
+	Nav.setBasement(nil)
 end
 
 function Nav.addBuilding(b: Bld)
@@ -320,7 +324,7 @@ end
 
 local route
 
-function Nav.route(state: any, bugPos: Vector3, targetPos: Vector3, targetFeetY: number): (Vector3, boolean)
+local function routeAbove(state: any, bugPos: Vector3, targetPos: Vector3, targetFeetY: number): (Vector3, boolean)
 	if #list == 0 then
 		return targetPos, false
 	end
@@ -352,6 +356,53 @@ function Nav.route(state: any, bugPos: Vector3, targetPos: Vector3, targetFeetY:
 		end
 	end
 	return goal, isWaypoint
+end
+
+---------------------------------------------------------------- the facility basement
+-- base: { area = {cx, cz, hw, hd, layer}, entry = hall floor just short of the ramp,
+-- down = halfway down the ramp, top = just inside the top of the ramp }
+local base: any = nil
+
+function Nav.setBasement(bm: any?)
+	base = bm
+end
+
+-- is someone with feet at feetY down in the basement (or on its ramp)?
+local function underAt(p: Vector3, feetY: number): boolean
+	local kind, fy = Ground.basementAt(p.X, p.Z)
+	if kind == "room" then
+		return feetY < fy + 6
+	end
+	return kind == "ramp" and feetY < fy + 4
+end
+Nav.underAt = underAt
+
+-- where a bug heads next to reach targetPos. state.under: the bug is in the basement
+-- layer (the Bugs service sets it as the bug walks onto or off the ramp).
+function Nav.route(state: any, bugPos: Vector3, targetPos: Vector3, targetFeetY: number): (Vector3, boolean)
+	if base then
+		local targetDown = underAt(targetPos, targetFeetY)
+		if state.under then
+			if targetDown then
+				local p = stepToward(base.area, bugPos, targetPos)
+				return p, p ~= targetPos
+			end
+			-- back up: to the foot of the ramp, then straight up and out
+			if Ground.basementAt(bugPos.X, bugPos.Z) == "ramp" then
+				return base.entry, true
+			end
+			return stepToward(base.area, bugPos, base.top), true
+		elseif targetDown then
+			-- in front of the ramp (between the entry point and its top): straight down it
+			local e = base.entry
+			if math.abs(bugPos.X - e.X) < 4 and bugPos.Z < e.Z + 2.5 and bugPos.Z > base.top.Z then
+				return base.down, true
+			end
+			local p = routeAbove(state, bugPos, base.entry, base.entry.Y)
+			return p, true
+		end
+	end
+	return routeAbove(state, bugPos, targetPos, targetFeetY)
 end
 
 function route(state: any, bugPos: Vector3, targetPos: Vector3, targetFeetY: number): (Vector3, boolean)

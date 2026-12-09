@@ -188,7 +188,7 @@ def building(M, name, c, size, floors, fh, style, enterable):
         for (px, py) in corners:
             shell.box((px, py, z + fh / 2), (2.4, 2.4, fh), M["concrete_dark"])
         # slab: ground slab solid, upper slabs with the stairwell hole
-        ground_hole = (cx - 28, cy - 52, cx - 18, cy - 10) if style == "facility" else None   # basement ramp
+        ground_hole = L.BASEMENT_RAMP if style == "facility" else None   # basement ramp pit
         slab_with_hole(shell, cx, cy, w - 0.2, d - 0.2, z - 0.2, hole if f > 0 else ground_hole, mat)
         col.box((cx, cy, z - 0.2), (w, d, 1.0), M["marker"])
         # interior partitions with doorways (rooms) on every floor of enterable buildings
@@ -279,19 +279,45 @@ def facility_extras(M):
         mb.cyl((cx - w / 2 + 16 + k * 12, cy + d / 2 - 14, rz + 6), 3, 12, M["rust"], sides=12)
     ob = mb.finish("B14_MainFacility_Roofworks", "06_Industrial_Props")
     sign(M, "QUARANTINE ZONE B-14", (cx - 30, cy - d / 2 - 1.0, 22), 0.0, 4.5)
-    # basement: ramp down from inside the main hall to a sub-level lab
+    # basement: a ramp down from the main hall floor to a sub-level lab
     bm = wk.MeshBuilder()
-    bx, by = cx - 40, cy + 10
-    bw, bd, bh = 50, 44, 12
-    bz = -bh
+    (bx, by), (bw, bd) = L.BASEMENT_ROOM
+    bz = L.BASEMENT_FLOOR
+    bh = 12
+    rx0, ry0, rx1, ry1 = L.BASEMENT_RAMP
+    floor_top = 0.7                       # the hall floor (top of the ground slab)
     bm.box((bx, by, bz - 0.5), (bw, bd, 1), M["concrete_dark"])
-    for (p, s) in (((bx, by - bd / 2, bz + bh / 2), (bw, T, bh)), ((bx, by + bd / 2, bz + bh / 2), (bw, T, bh)),
+    # walls; the south one has a doorway where the ramp comes in
+    for (p, s) in (((bx, by + bd / 2, bz + bh / 2), (bw, T, bh)),
                    ((bx - bw / 2, by, bz + bh / 2), (T, bd, bh)), ((bx + bw / 2, by, bz + bh / 2), (T, bd, bh))):
         bm.box(p, s, M["concrete"])
-    # ramp from the hall floor down into the basement (gentle slope for R15 walking)
-    rl = 40
-    pitch = math.atan2(bh + 0.4, rl)
-    bm.box((bx + bw / 2 - 8, by - bd / 2 - rl / 2 + 2, (0.4 + bz) / 2), (10, rl / math.cos(pitch), 0.8), M["concrete_dark"], rot=(-pitch, 0, 0))
+    sy = by - bd / 2
+    for (a, b) in ((bx - bw / 2, rx0), (rx1, bx + bw / 2)):
+        if b - a > 0.05:
+            bm.box(((a + b) / 2, sy, bz + bh / 2), (b - a, T, bh), M["concrete"])
+    # the ramp (gentle enough for R15 walking), with walls down both sides of its pit
+    rl = ry1 - ry0
+    pitch = math.atan2(0.4 - bz, rl)
+    bm.box(((rx0 + rx1) / 2, (ry0 + ry1) / 2, (0.4 + bz) / 2), (rx1 - rx0, rl / math.cos(pitch), 0.8), M["concrete_dark"], rot=(-pitch, 0, 0))
+    for x in (rx0 - T / 2, rx1 + T / 2):
+        bm.box((x, (ry0 + sy) / 2, (bz - 0.5 + floor_top) / 2), (T, sy - ry0, floor_top - bz + 0.5), M["concrete"])
+    # safety rail round the pit on the hall floor (open at the top of the ramp)
+    def rail(a, b):
+        A, B = V((a[0], a[1], 0)), V((b[0], b[1], 0))
+        D = B - A
+        yaw = math.atan2(D.y, D.x)
+        n = max(1, int(math.ceil(D.length / 4)))
+        for k in range(n + 1):
+            p = A.lerp(B, k / n)
+            bm.box((p.x, p.y, floor_top + 1.8), (0.4, 0.4, 3.6), M["yellow_metal"])
+        for zb in (1.9, 3.5):
+            m = (A + B) / 2
+            bm.box((m.x, m.y, floor_top + zb), (D.length, 0.25, 0.25), M["yellow_metal"], rot_z=yaw)
+        m = (A + B) / 2
+        bm.box((m.x, m.y, floor_top + 0.15), (D.length, 0.2, 0.3), M["hazard"], rot_z=yaw)
+    rail((rx0 - T / 2, ry0), (rx0 - T / 2, ry1 + T / 2))
+    rail((rx1 + T / 2, ry0), (rx1 + T / 2, ry1 + T / 2))
+    rail((rx0 - T / 2, ry1 + T / 2), (rx1 + T / 2, ry1 + T / 2))
     bm.finish("B14_Basement", "04_Interiors")
     return ob
 

@@ -85,7 +85,7 @@ function Fx.muzzle(pos: Vector3, color: Color3?)
 end
 
 function Fx.ring(pos: Vector3, radius: number, color: Color3, dur: number?)
-	local p = part(Vector3.new(0.3, 2, 2), CFrame.new(pos.X, Ground.at(pos.X, pos.Z) + 0.4, pos.Z) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.Material.Neon, Enum.PartType.Cylinder, 0.15)
+	local p = part(Vector3.new(0.3, 2, 2), CFrame.new(pos.X, Ground.floor(pos.X, pos.Z, pos.Y + 0.5) + 0.4, pos.Z) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.Material.Neon, Enum.PartType.Cylinder, 0.15)
 	fade(p, dur or 0.5, { Size = Vector3.new(0.3, radius * 2, radius * 2), Transparency = 1 })
 end
 
@@ -218,7 +218,7 @@ RunService.RenderStepped:Connect(function(dt)
 		p.vel -= Vector3.new(0, p.grav * dt, 0)
 		p.pos += p.vel * dt
 		p.ttl -= dt
-		local gy = Ground.at(p.pos.X, p.pos.Z)
+		local gy = Ground.floor(p.pos.X, p.pos.Z, p.pos.Y)
 		if p.pos.Y < gy + 0.3 then
 			p.pos = Vector3.new(p.pos.X, gy + 0.3, p.pos.Z)
 			p.vel = Vector3.zero

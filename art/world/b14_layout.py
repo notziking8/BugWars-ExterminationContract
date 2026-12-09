@@ -70,6 +70,13 @@ BUILDINGS = [
     ("East_Tower", (352, -188), (52, 92), 4, 14, "office", True),
 ]
 
+# main facility sub-level: a lab room under the north-west of the hall, reached by a
+# straight ramp from the main hall floor. Ramp pit (x0, y0, x1, y1): high end at y0,
+# opening into the room's south wall at y1.
+BASEMENT_ROOM = ((-69, 193), (50, 44))   # centre, size
+BASEMENT_FLOOR = -12.0                    # top of the room's floor slab
+BASEMENT_RAMP = (-57, 133, -47, 173)
+
 # round structures: name, centre, radius, height, style
 ROUNDS = [
     ("West_GuardBunker", (-262, 88), 22, 10, "bunker"),

@@ -345,7 +345,8 @@ local function move(b: any, dir: Vector3, dist: number)
 		b.pos = want
 		return
 	end
-	local got = Colliders.resolve(want, b.radius * 0.6)
+	local layer = if b.nav.under then "basement" else nil
+	local got = Colliders.resolve(want, b.radius * 0.6, layer)
 	-- if a wall ate most of the step, slide along it: whichever way gets furthest
 	-- toward where it was heading (ties go to the bug's own side, so it doesn't dither)
 	if (got - b.pos).Magnitude < dist * 0.35 then
@@ -353,7 +354,7 @@ local function move(b: any, dir: Vector3, dist: number)
 		local bestScore = -math.huge
 		for _, ang in { 0.9 * side, -0.9 * side, 1.6 * side, -1.6 * side } do
 			local alt = b.pos + Util.rotY(dir, ang) * dist
-			local g2 = Colliders.resolve(alt, b.radius * 0.6)
+			local g2 = Colliders.resolve(alt, b.radius * 0.6, layer)
 			local mv = g2 - b.pos
 			if mv.Magnitude > dist * 0.5 then
 				local score = mv.X * dir.X + mv.Z * dir.Z + (if ang * side > 0 then dist * 0.05 else 0)
@@ -481,6 +482,7 @@ function Bugs.tick(dt: number)
 		local chasing = ppos ~= nil
 		local moveTarget: Vector3
 		local waypoint = false
+		local routed = false -- moveTarget already came from Nav.route
 		local distToPlayer = if ppos then Util.dist2D(ppos, b.pos) else math.huge
 
 		if chasing then
@@ -488,6 +490,7 @@ function Bugs.tick(dt: number)
 			if not b.flies and not b.isBoss then
 				-- doors, stairwells and floors of walk-in buildings
 				moveTarget, waypoint = Nav.route(b.nav, b.pos, moveTarget, ppos.Y - 3)
+				routed = true
 			end
 		else
 			-- everyone is inside the wire (or dead): prowl outside it
@@ -505,7 +508,7 @@ function Bugs.tick(dt: number)
 			local dCharge = Util.dist2D(b.pos, chargePos)
 			if dCharge < 110 * S and (distToPlayer > 6 * S or not anyOutside) then
 				moveTarget = chargePos
-				chasing = true
+				chasing, routed, waypoint = true, false, false
 			end
 			if dCharge < 3.4 * S + b.radius and b.atkT <= 0 then
 				b.atkT = 1.0
@@ -513,9 +516,14 @@ function Bugs.tick(dt: number)
 			end
 		end
 
+		-- in the basement but headed somewhere up top (prowling, or after a charge): find the ramp
+		if b.nav.under and not routed then
+			moveTarget, waypoint = Nav.route(b.nav, b.pos, moveTarget, moveTarget.Y)
+		end
+
 		-- wedged against something? follow a local flow field out for a few seconds
 		local nav = b.nav
-		if not b.flies and not b.isBoss and nav.level == 0 and not nav.climbTo then
+		if not b.flies and not b.isBoss and nav.level == 0 and not nav.climbTo and not nav.under then
 			if nav.detourT then
 				nav.detourT -= dt
 				if nav.detourT <= 0 then
@@ -619,6 +627,19 @@ function Bugs.tick(dt: number)
 		end
 		if b.liftY then
 			b.pos = Vector3.new(b.pos.X, math.max(b.pos.Y, b.liftY), b.pos.Z)
+		end
+
+		-- the facility basement: onto the ramp from the hall floor, down, round, back up
+		if not b.flies and not b.isBoss then
+			local sub, subY = Ground.basementAt(b.pos.X, b.pos.Z)
+			if nav.under and not sub then
+				nav.under = false -- walked out of the top of the ramp
+			elseif not nav.under and sub == "ramp" and nav.level == 0 and not nav.climbTo then
+				nav.under, b.liftY = true, nil
+			end
+			if nav.under then
+				b.pos = Vector3.new(b.pos.X, subY, b.pos.Z)
+			end
 		end
 
 		if b.flies then

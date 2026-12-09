@@ -185,6 +185,15 @@ def main(sec_dir, dst):
             dec = f', decor = {{ panes = "{"".join(v["panes"])}", lintels = {{ {lin} }}, parapet = {{ {par} }}, rebar = {{ {reb} }} }}'
         o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, size = Vector3.new({w}, {floors * fh}, {d}), floors = {floors}, floorHeight = {fh}, style = "{style}", enter = {"true" if enter else "false"}{dec} }},')
     o.append("}")
+    # the facility sub-level (Roblox coordinates; the ramp's top surface runs from yTop at zTop
+    # down to yBottom at zBottom)
+    (bcx, bcy), (bw, bd) = L.BASEMENT_ROOM
+    rx0, ry0, rx1, ry1 = L.BASEMENT_RAMP
+    pitch = math.atan2(0.4 - L.BASEMENT_FLOOR, ry1 - ry0)
+    lip = 0.4 / math.cos(pitch)   # half the ramp slab's thickness, measured straight up
+    o.append(f'D.basement = {{ building = "{L.BUILDINGS[0][0]}", floor = {L.BASEMENT_FLOOR}, '
+             f'room = {{ x0 = {bcx - bw / 2}, x1 = {bcx + bw / 2}, z0 = {-(bcy + bd / 2)}, z1 = {-(bcy - bd / 2)} }}, '
+             f'ramp = {{ x0 = {rx0}, x1 = {rx1}, zTop = {-ry0}, zBottom = {-ry1}, yTop = {0.4 + lip:.3f}, yBottom = {L.BASEMENT_FLOOR + lip:.3f} }} }}')
     o.append("D.rounds = {")
     for name, (cx, cy), r, h, style in L.ROUNDS:
         o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, radius = {r}, height = {h}, style = "{style}" }},')

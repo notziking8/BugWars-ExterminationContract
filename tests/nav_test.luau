@@ -5,7 +5,7 @@
 -- Usage:  rojo build -o build/BugWars.rbxlx && lune run tests/nav_test
 local H = require("./harness")
 local roblox = require("@lune/roblox")
-local Vector3, CFrame = roblox.Vector3, roblox.CFrame
+local Vector3, CFrame, Enum = roblox.Vector3, roblox.CFrame, roblox.Enum
 
 local game = H.boot("build/BugWars.rbxlx", true)
 local server = game:GetService("ServerScriptService"):FindFirstChild("Server")
@@ -157,6 +157,109 @@ for _, b in Nav.buildings() do
 	end
 end
 assert(#failed == 0, "bugs could not reach the player in: " .. table.concat(failed, ", "))
+
+-- the main facility's basement: a player hides down there, workers spawned outside the
+-- facility must come in, find the ramp, go down and bite; then follow the player back out
+local Ground = H.require(game:GetService("ReplicatedStorage").Shared.Ground)
+local Pickups, Hazards = svc("Pickups"), svc("Hazards")
+local D = Ground.data()
+assert(D.basement, "no basement in the map data")
+local room = D.basement.room
+local fac
+for _, b in Nav.buildings() do
+	if b.name == D.basement.building then
+		fac = b
+	end
+end
+-- the floor under a point: basement, ramp, hall, upper floors
+assert(Ground.floor(-69, -193, -9) == -12, "basement floor")
+assert(Ground.floor(-69, -193, 3) > 0.5 and Ground.floor(-69, -193, 3) < 1, "hall floor over the basement")
+local _, midY = Ground.basementAt(-52, -153)
+assert(math.abs(Ground.floor(-52, -153, midY + 1) - midY) < 1e-6 and midY < -4 and midY > -8, "ramp")
+assert(math.abs(Ground.floor(fac.cx, fac.cz, fac.levels[2] + 2) - fac.levels[2]) < 0.05, "upper floor")
+
+Bugs.clearAll()
+local hide = Vector3.new((room.x0 + room.x1) / 2 - 10, D.basement.floor + 3, (room.z0 + room.z1) / 2 + 8)
+local door = fac.doors[1]
+pack = {}
+for i = 1, 5 do
+	table.insert(pack, Bugs.spawn("worker", door.pos + door.out * (16 + i * 3)))
+end
+bitten = 0
+local t0 = H.simT
+local down, reachedAt = 0, nil
+for i = 1, 60 * 30 do
+	hold(hide)
+	H.step(1 / 30)
+	down = 0
+	for _, b in pack do
+		if not b.dead and b.nav.under and b.pos.Y < -11 then
+			down += 1
+		end
+	end
+	if down >= 4 and not reachedAt then
+		reachedAt = H.simT - t0
+	end
+	if i % (10 * 30) == 0 then
+		local st = {}
+		for _, b in pack do
+			table.insert(st, string.format("%s@%.0f", if b.nav.under then "B" else "-", b.pos.Y))
+		end
+		print(string.format("  player in the basement   t=%4.0f down=%d bites=%d [%s]", H.simT - t0, down, bitten, table.concat(st, " ")))
+	end
+	if reachedAt and bitten > 20 then
+		break
+	end
+end
+print(string.format("  basement: %d/5 bugs went down the ramp (4 by %.1fs), %d bites", down, reachedAt or -1, bitten))
+assert(down >= 4, "bugs did not follow the player into the basement")
+assert(bitten > 0, "bugs reached the basement but never bit")
+
+-- acid and pickups land on the basement floor, not on the hall above
+Hazards.bugProjectile("acid", Vector3.new(hide.X, D.basement.floor + 2, hide.Z), Vector3.new(4, 2, 0), 1, true)
+Pickups.drop("coin", Vector3.new(hide.X + 15, D.basement.floor, hide.Z)) -- out of the player's reach
+for _ = 1, 30 do
+	hold(hide)
+	H.step(1 / 30)
+end
+local lowAcid, lowCoin = false, false
+for _, d in game.Workspace:GetDescendants() do
+	if d:IsA("BasePart") and math.abs(d.CFrame.Position.X - hide.X) < 12 and math.abs(d.CFrame.Position.Z - hide.Z) < 12 then
+		if d.Material == Enum.Material.Neon and d.CFrame.Position.Y < -11 and d.CFrame.Position.Y > -12.5 then
+			lowAcid = true
+		end
+	end
+end
+for _, d in game.Workspace:GetDescendants() do
+	if d:GetAttribute("Kind") == "coin" then
+		local p = if d:IsA("Model") then d:GetPivot().Position else d.CFrame.Position
+		if math.abs(p.X - hide.X - 15) < 3 and p.Y < -8 then
+			lowCoin = true
+		end
+	end
+end
+print("  acid pool on the basement floor:", lowAcid, " coin on the basement floor:", lowCoin)
+assert(lowAcid, "acid landed somewhere other than the basement floor")
+assert(lowCoin, "the coin dropped somewhere other than the basement floor")
+
+-- back up and out to the street: they must climb the ramp and leave
+local street = Vector3.new(door.pos.X + door.out.X * 30, 3, door.pos.Z + door.out.Z * 30)
+local outside = 0
+for i = 1, 40 * 30 do
+	hold(street)
+	H.step(1 / 30)
+	outside = 0
+	for _, b in pack do
+		if not b.dead and not b.nav.under and not Nav.at(b.pos.X, b.pos.Z, 0) then
+			outside += 1
+		end
+	end
+	if outside >= 5 then
+		break
+	end
+end
+print(string.format("  back out: %d/5 bugs came up the ramp and out to the street", outside))
+assert(outside >= 4, "bugs stayed in the basement")
 
 -- props in the street: a lone bug behind a car or barrier (any angle, any side) must
 -- get around it. Runs last: it wipes the colliders.

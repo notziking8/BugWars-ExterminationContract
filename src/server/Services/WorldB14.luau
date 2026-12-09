@@ -156,7 +156,7 @@ end
 local function buildings(parent: Instance, D: any)
 	-- walk-in buildings ported from the Blender generator (doors, floors, stairs, roofs)
 	-- (with Blender's window panes, damage and the facility's roofworks and sign)
-	B14Buildings.build(parent, D.buildings)
+	B14Buildings.build(parent, D.buildings, D.basement)
 end
 
 local function polylineParts(parent: Instance, pts: { Vector2 }, height: number, width: number, thick: number, rail: boolean)
@@ -432,7 +432,8 @@ local function hideGrayBox(folder: Instance)
 		if d:IsA("BasePart") then
 			d.Transparency = 1
 			d.CastShadow = false
-		elseif d:IsA("SurfaceGui") or d:IsA("Decal") or d:IsA("Texture") or d:IsA("Light") or d:IsA("Fire") or d:IsA("Smoke") then
+		elseif d:IsA("SurfaceGui") or d:IsA("Decal") or d:IsA("Texture") or d:IsA("Fire") or d:IsA("Smoke") then
+			-- (lights stay: the imported meshes bring none, and the rooms would be pitch black)
 			d:Destroy()
 		end
 	end

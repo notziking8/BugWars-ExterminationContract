@@ -68,7 +68,7 @@ src/server/            (ServerScriptService.Server)
   Services/World       procedural zone builder (one theme per concept board)
   Services/WorldB14    Zone 1: Quarantine Zone B-14 from shared/Maps/B14Data (terrain, layout, imported meshes)
   Services/B14Buildings walk-in B-14 buildings: floors, doors, rooms, stairs, roofs, Blender's window/damage decoration
-  Services/Nav         building registry + flow fields so bugs follow players through doors and up stairs
+  Services/Nav         building registry + flow fields so bugs follow players through doors, up stairs and down into the facility basement
   Services/Director    zone flow: play → salvage → results → next zone / retry
   Services/Bugs        bug AI + boss attacks + snapshot streaming
   Services/Hives       hive mines, main hive, C4
@@ -88,7 +88,7 @@ against Roblox's API database.
 rojo build -o build/BugWars.rbxlx
 lune run tests/server_test 400 2   # 2 bot exterminators play for 400 simulated seconds
 lune run tests/server_test 60 2 imported   # same, with stand-in imported B-14 mesh sections
-lune run tests/nav_test            # bugs chase a player into every B-14 building and up to its roof
+lune run tests/nav_test            # bugs chase a player into every B-14 building, up to its roof and down to the basement
 lune run tests/client_test          # builds HUD + every menu/screen, renders bugs, plays every effect
 ```
 In the server test the bots clear Zone 1 end-to-end (C4 on every mine, breach, Broodmother,

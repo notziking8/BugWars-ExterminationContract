@@ -8,6 +8,8 @@
 -- The random decoration (window glass and lit panes, blown-out lintels, crumbled parapet,
 -- rebar) is replayed from the rolls Blender recorded (B14Data `decor`), not re-rolled, and
 -- the main facility gets its roofworks and sign, so everything lines up with the import.
+-- The facility's basement (b14_detail.py facility_extras) is built too: the terrain under
+-- it is carved out, and it gets its own bug collision layer and a Nav entry.
 --
 -- Also registers, per building: ground-floor walls for the bug simulation (Colliders),
 -- and doors, stairwell and floor heights for bug navigation (Nav).
@@ -49,6 +51,7 @@ type Opening = { t: number, w: number, bottom: number, top: number, kind: string
 local parent: Instance
 -- the building being built: its recorded decoration and how far through it we are
 local deco: any = nil
+local basementData: any = nil
 local paneI, topI = 0, 0
 local lintelAt: { [number]: number } = {}
 local function box(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Color3, yaw: number?, mat: Enum.Material?): Part
@@ -176,7 +179,7 @@ end
 
 ---------------------------------------------------------------- the main facility
 -- roof silo, cooling stacks, a hazard band along the front and the stencil sign
--- (b14_detail.py facility_extras; the basement is left out: the terrain is solid there)
+-- (b14_detail.py facility_extras; the basement is built separately below)
 local function facilityExtras(cx: number, cy: number, w: number, d: number, rz: number)
 	local function cyl(x: number, y: number, z: number, r: number, h: number, c: Color3, mat: Enum.Material)
 		return Build.cyl(parent, h, r * 2, CFrame.new(x, z, -y), c, mat)
@@ -201,6 +204,89 @@ local function facilityExtras(cx: number, cy: number, w: number, d: number, rz: 
 	Build.sign(board, Enum.NormalId.Back, text, Color3.fromRGB(26, 24, 22), Color3.fromRGB(217, 168, 28))
 end
 
+---------------------------------------------------------------- the facility basement
+-- bm is B14Data.basement (Roblox coordinates); built in Blender plan coordinates like the rest
+local function basement(bm: any)
+	local x0, x1 = bm.room.x0, bm.room.x1
+	local y0, y1 = -bm.room.z1, -bm.room.z0 -- Blender y: south wall at y0
+	local bx, by, bw, bd = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+	local bz, bh = bm.floor, 12
+	local rx0, rx1 = bm.ramp.x0, bm.ramp.x1
+	local ry0, ry1 = -bm.ramp.zTop, -bm.ramp.zBottom -- high end at ry0
+	local floorTop = Z0 + 0.3
+
+	-- dig it out of the terrain (whole 4-stud voxels, so nothing pokes through the parts)
+	local function carve(xa: number, xb: number, za: number, zb: number)
+		local ax, bx2 = math.floor(xa / 4) * 4, math.ceil(xb / 4) * 4
+		local az, bz2 = math.floor(za / 4) * 4, math.ceil(zb / 4) * 4
+		local ya, yb = math.floor((bz - 4) / 4) * 4, 4
+		workspace.Terrain:FillBlock(CFrame.new((ax + bx2) / 2, (ya + yb) / 2, (az + bz2) / 2), Vector3.new(bx2 - ax, yb - ya, bz2 - az), Enum.Material.Air)
+	end
+	carve(x0 - T, x1 + T, bm.room.z0 - T, bm.room.z1 + T)
+	carve(rx0 - T, rx1 + T, bm.ramp.zBottom, bm.ramp.zTop)
+
+	local function wall(x: number, y: number, sx: number, sy: number, zb: number, zt: number)
+		box(x, y, (zb + zt) / 2, sx, sy, zt - zb, COLORS.warehouse)
+		Colliders.addBox(CFrame.new(x, 0, -y), sx, sy, zt - zb) -- on the basement layer
+	end
+	Colliders.setLayer("basement")
+	box(bx, by, bz - 0.5, bw, bd, 1, DARK)
+	wall(bx, y1, bw, T, bz, bz + bh)
+	wall(x0, by, T, bd, bz, bz + bh)
+	wall(x1, by, T, bd, bz, bz + bh)
+	for _, seg in { { x0, rx0 }, { rx1, x1 } } do -- south wall, open where the ramp comes in
+		if seg[2] - seg[1] > 0.05 then
+			wall((seg[1] + seg[2]) / 2, y0, seg[2] - seg[1], T, bz, bz + bh)
+		end
+	end
+	-- the ramp and the walls down both sides of its pit
+	local rl = ry1 - ry0
+	local pitch = math.atan2(Z0 - bz, rl)
+	local rcx, rcy = (rx0 + rx1) / 2, (ry0 + ry1) / 2
+	Build.part(parent, Vector3.new(rx1 - rx0, 0.8, rl / math.cos(pitch)), CFrame.new(rcx, (Z0 + bz) / 2, -rcy) * CFrame.fromAxisAngle(Vector3.xAxis, -pitch), DARK, Enum.Material.Concrete)
+	for _, x in { rx0 - T / 2, rx1 + T / 2 } do
+		wall(x, (ry0 + y0) / 2, T, y0 - ry0, bz - 0.5, floorTop)
+	end
+	Colliders.setLayer(nil)
+
+	-- safety rail round the pit on the hall floor, open at the top of the ramp
+	local function rail(a: Vector2, b: Vector2)
+		local D = b - a
+		local yaw = math.atan2(D.Y, D.X)
+		local n = math.max(1, math.ceil(D.Magnitude / 4))
+		for k = 0, n do
+			local p = a + D * (k / n)
+			box(p.X, p.Y, floorTop + 1.8, 0.4, 0.4, 3.6, YELLOW, nil, Enum.Material.Metal)
+		end
+		local m = (a + b) / 2
+		for _, zb in { 1.9, 3.5 } do
+			box(m.X, m.Y, floorTop + zb, D.Magnitude, 0.25, 0.25, YELLOW, yaw, Enum.Material.Metal)
+		end
+		Build.hazard(box(m.X, m.Y, floorTop + 0.15, D.Magnitude, 0.2, 0.3, HAZARD, yaw, Enum.Material.Metal), Enum.NormalId.Front, 0.5)
+		Colliders.addBox(CFrame.new(m.X, 0, -m.Y) * CFrame.Angles(0, yaw, 0), D.Magnitude + 0.4, 0.4, 3.6)
+	end
+	rail(Vector2.new(rx0 - T / 2, ry0), Vector2.new(rx0 - T / 2, ry1 + T / 2))
+	rail(Vector2.new(rx1 + T / 2, ry0), Vector2.new(rx1 + T / 2, ry1 + T / 2))
+	rail(Vector2.new(rx0 - T / 2, ry1 + T / 2), Vector2.new(rx1 + T / 2, ry1 + T / 2))
+
+	-- cold lab lights
+	for _, lx in { bx - bw / 4, bx + bw / 4 } do
+		local lamp = box(lx, by, bz + bh - 0.5, 6, 1.2, 0.3, Color3.fromRGB(200, 255, 214), nil, Enum.Material.Neon)
+		lamp.CanCollide = false
+		Build.light(lamp, "PointLight", Color3.fromRGB(190, 255, 205), 1.1, 34, { Shadows = false })
+	end
+
+	-- and the bugs' way down: one flow-field area over the room and the ramp pit
+	local ax0, ax1 = math.min(x0, rx0) - T, math.max(x1, rx1) + T
+	local az0, az1 = math.min(bm.room.z0, bm.ramp.zBottom) - T, math.max(bm.room.z1, bm.ramp.zTop)
+	Nav.setBasement({
+		area = { cx = (ax0 + ax1) / 2, cz = (az0 + az1) / 2, hw = (ax1 - ax0) / 2, hd = (az1 - az0) / 2, layer = "basement" },
+		entry = Vector3.new(rcx, floorTop, bm.ramp.zTop + 5),
+		down = Vector3.new(rcx, 0, bm.ramp.zTop - 10),
+		top = Vector3.new(rcx, 0, bm.ramp.zTop - 3),
+	})
+end
+
 ---------------------------------------------------------------- one building
 local function building(b: any)
 	-- back to Blender plan coordinates
@@ -209,6 +295,7 @@ local function building(b: any)
 	local floors, fh, style, enterable = b.floors, b.floorHeight, b.style, b.enter
 	local color = COLORS[style] or Color3.fromRGB(112, 110, 104)
 	deco, paneI, topI = b.decor, 0, 0
+	local sub = if basementData and basementData.building == b.name then basementData else nil
 	table.clear(lintelAt)
 	if deco then
 		for _, l in deco.lintels do
@@ -296,7 +383,11 @@ local function building(b: any)
 		for _, p in corners do
 			box(p.X, p.Y, z + fh / 2, 2.4, 2.4, fh, DARK)
 		end
-		slab(cx, cy, w - 0.2, d - 0.2, z - 0.2, if f > 0 and enterable then hole else nil, color)
+		local floorHole = if f > 0 and enterable then hole else nil
+		if f == 0 and sub then -- the pit of the basement ramp
+			floorHole = { sub.ramp.x0, -sub.ramp.zTop, sub.ramp.x1, -sub.ramp.zBottom }
+		end
+		slab(cx, cy, w - 0.2, d - 0.2, z - 0.2, floorHole, color)
 		if enterable and w > 30 and d > 30 then
 			-- rooms: a wall across X at mid-depth, one across Y on the west third, and
 			-- the stairwell enclosure (open to the west), each with a doorway
@@ -343,6 +434,9 @@ local function building(b: any)
 	if style == "facility" then
 		facilityExtras(cx, cy, w, d, rz)
 	end
+	if sub then
+		basement(sub)
+	end
 	if enterable then
 		local hz = rz + 0.3
 		local hut = { Vector2.new(hole[1], hole[2]), Vector2.new(hole[3], hole[2]), Vector2.new(hole[3], hole[4]), Vector2.new(hole[1], hole[4]) }
@@ -375,8 +469,10 @@ local function building(b: any)
 	})
 end
 
-function B14Buildings.build(folder: Instance, list: { any })
+-- basementDef: B14Data.basement (optional)
+function B14Buildings.build(folder: Instance, list: { any }, basementDef: any?)
 	parent = folder
+	basementData = basementDef
 	for _, b in list do
 		local m = Instance.new("Model")
 		m.Name = b.name

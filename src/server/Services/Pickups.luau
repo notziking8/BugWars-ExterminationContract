@@ -40,7 +40,9 @@ function Pickups.clearAll()
 end
 
 function Pickups.drop(kind: string, pos: Vector3, meta: any?)
+	local y = pos.Y
 	pos = Ground.clamp(pos, 6)
+	pos = Vector3.new(pos.X, Ground.floor(pos.X, pos.Z, y + 1), pos.Z) -- on the floor it fell to
 	local color = nil
 	if kind == "gear" then
 		color = Config.Gear[meta.gearId].color
@@ -171,7 +173,7 @@ local function collect(P: any, pu: any)
 		PS().sendInventory(P)
 	elseif k == "gear" then
 		local p = PS().pos(P) or pu.pos
-		State.S.Gear.deploy(P, pu.gearId, Vector3.new(p.X, Ground.at(p.X, p.Z), p.Z))
+		State.S.Gear.deploy(P, pu.gearId, Vector3.new(p.X, Ground.floor(p.X, p.Z, p.Y), p.Z))
 	elseif k == "power" then
 		Pickups.activatePower(P, pu.powerId)
 	end
@@ -194,7 +196,7 @@ function Pickups.tick(dt: number)
 		local reach = if pu.kind == "coin" then 7 else 5.5
 		for j, P in alive do
 			local p = positions[j]
-			if p and Util.dist2D(p, pu.pos) < reach and p.Y < pu.pos.Y + 12 then
+			if p and Util.dist2D(p, pu.pos) < reach and p.Y < pu.pos.Y + 12 and p.Y > pu.pos.Y - 2 then
 				collect(P, pu)
 				taken = true
 				break

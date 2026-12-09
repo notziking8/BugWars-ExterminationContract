@@ -186,6 +186,56 @@ function Ground.at(x: number, z: number): number
 	return s
 end
 
+-- the facility sub-level: "ramp" or "room" and the floor height there, or nil
+function Ground.basementAt(x: number, z: number): (string?, number)
+	local g = grid
+	local bm = g and g.data.basement
+	if not bm then
+		return nil, 0
+	end
+	local r = bm.room
+	if x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 then
+		return "room", bm.floor
+	end
+	local p = bm.ramp
+	if x >= p.x0 and x <= p.x1 and z <= p.zTop and z >= p.zBottom then
+		local t = (p.zTop - z) / (p.zTop - p.zBottom)
+		return "ramp", p.yTop + (p.yBottom - p.yTop) * t
+	end
+	return nil, 0
+end
+
+-- the walkable surface under a point at height y: the terrain, a building's floors and
+-- roof, or the basement and its ramp (the highest one at or a little above y)
+local FLOOR0 = 0.7 -- top of a building's ground slab
+function Ground.floor(x: number, z: number, y: number): number
+	local base = Ground.at(x, z)
+	local g = grid
+	if not g then
+		return base
+	end
+	local best, lowest = -math.huge, base
+	local function try(h: number)
+		lowest = math.min(lowest, h)
+		if h <= y + 0.5 and h > best then
+			best = h
+		end
+	end
+	try(base)
+	local kind, by = Ground.basementAt(x, z)
+	if kind then
+		try(by)
+	end
+	for _, b in g.data.buildings or {} do
+		if math.abs(x - b.pos.X) <= b.size.X / 2 and math.abs(z - b.pos.Z) <= b.size.Z / 2 then
+			for f = 0, b.floors do
+				try(FLOOR0 + f * b.floorHeight)
+			end
+		end
+	end
+	return if best > -math.huge then best else lowest
+end
+
 function Ground.inside(x: number, z: number, margin: number?): boolean
 	local g = grid
 	local m = margin or 0
