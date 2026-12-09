@@ -67,7 +67,7 @@ src/server/            (ServerScriptService.Server)
   Main.server.luau     boot + frame loop
   Services/World       procedural zone builder (one theme per concept board)
   Services/WorldB14    Zone 1: Quarantine Zone B-14 from shared/Maps/B14Data (terrain, layout, imported meshes)
-  Services/B14Buildings walk-in B-14 buildings: floors, doors, rooms, switchback stairs, roofs
+  Services/B14Buildings walk-in B-14 buildings: floors, doors, rooms, stairs, roofs, Blender's window/damage decoration
   Services/Nav         building registry + flow fields so bugs follow players through doors and up stairs
   Services/Director    zone flow: play → salvage → results → next zone / retry
   Services/Bugs        bug AI + boss attacks + snapshot streaming

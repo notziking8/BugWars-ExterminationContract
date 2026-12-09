@@ -67,6 +67,7 @@ Most measurements are listed in `B14_asset_inventory.json`. The main ones:
 | `textures/<Material>_{BaseColor,Roughness,Normal}.png` | 512² PBR tiles baked from the Blender materials. One tile covers 16 × 16 studs. |
 | `B14_asset_inventory.json` | Sections with object and triangle counts, plus every library asset with dimensions, triangles and how many times it's placed |
 | `B14_markers.json` / `src/shared/Maps/B14Markers.luau` | Gameplay markers in Blender and Roblox coordinates |
+| `B14_decor.json` | Random decoration rolled per building (panes, lintels, parapet, rebar), read by `b14_to_luau.py` |
 | `renders/` | Phase review shots and the 11 final camera angles |
 
 Collections: `01_Terrain`, `02_Roads`, `03_Buildings`, `04_Interiors`, `05_Bridges_and_Platforms`, `06_Industrial_Props`, `07_Military_Props`, `08_Vegetation`, `09_Hive_Assets`, `10_Toxic_Hazards`, `11_Lighting`, `12_Gameplay_Markers`, `13_Collision_Meshes`, `14_Modular_Asset_Library`, `15_Cameras`.
@@ -147,9 +148,11 @@ The three `EXPANSION_Gate_*` markers sit on the rim where new regions should att
 ## In the game
 
 `b14_to_luau.py` turns the map into game data: `src/shared/Maps/B14Data.luau`
-(height and material grids sampled from `b14_map.height()`, the layout, and the
-bounding box of each exported GLB section). Run it with the Blender Python after
-changing the layout or the height function:
+(height and material grids sampled from `b14_map.height()`, the layout, the
+bounding box of each exported GLB section, and `out/B14_decor.json`: every random
+roll the building generator made, such as window glass or lit panes, blown-out lintels,
+crumbled parapet and rebar, so the game's gray-box buildings match the meshes).
+Rebuild the map first if the buildings changed, then run it with the Blender Python:
 
     python b14_to_luau.py out/export/sections ../../src/shared/Maps/B14Data.luau
 

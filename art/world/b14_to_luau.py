@@ -8,6 +8,7 @@
 # joined to the gate road by a land bridge.
 # Coordinates: Blender (x, y, z-up) -> Roblox (x, z, -y).
 # Usage (Blender python):  python b14_to_luau.py <sections_dir> <out.luau>
+import json
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wk
@@ -162,9 +163,27 @@ def main(sec_dir, dst):
     for name, w, pts in L.RIVERS:
         o.append(f'\t{{ name = "{name}", width = {w}, points = {poly(pts)} }},')
     o.append("}")
+    # the random decoration the Blender generator rolled for each building (b14_map.py writes it)
+    decor = {}
+    dpath = os.path.join(sec_dir, "..", "..", "B14_decor.json") if sec_dir else None
+    if dpath and os.path.exists(dpath):
+        decor = json.load(open(dpath))
+    o.append("-- decor: Blender's random rolls per building, so the gray box matches the imported mesh.")
+    o.append("--   panes: one per window in build order (floor, then S E N W walls, along each wall):")
+    o.append("--          g glass, w lit warm, l lit green, . broken")
+    o.append("--   lintels: {opening index on the top floor, lintel top above that floor}")
+    o.append("--   parapet: per roof edge (S E N W), 1 = segment standing, 0 = crumbled")
+    o.append("--   rebar: {x, y, height, tiltX, tiltY} in Blender plan coordinates")
     o.append("D.buildings = {")
     for name, (cx, cy), (w, d), floors, fh, style, enter in L.BUILDINGS:
-        o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, size = Vector3.new({w}, {floors * fh}, {d}), floors = {floors}, floorHeight = {fh}, style = "{style}", enter = {"true" if enter else "false"} }},')
+        dec = ""
+        if name in decor:
+            v = decor[name]
+            lin = ", ".join(f"{{ {i}, {h} }}" for i, h in v["lintels"])
+            par = ", ".join(f'"{x}"' for x in v["parapet"])
+            reb = ", ".join("{ " + ", ".join(str(n) for n in r) + " }" for r in v["rebar"])
+            dec = f', decor = {{ panes = "{"".join(v["panes"])}", lintels = {{ {lin} }}, parapet = {{ {par} }}, rebar = {{ {reb} }} }}'
+        o.append(f'\t{{ name = "{name}", pos = {r3(cx, cy)}, size = Vector3.new({w}, {floors * fh}, {d}), floors = {floors}, floorHeight = {fh}, style = "{style}", enter = {"true" if enter else "false"}{dec} }},')
     o.append("}")
     o.append("D.rounds = {")
     for name, (cx, cy), r, h, style in L.ROUNDS:

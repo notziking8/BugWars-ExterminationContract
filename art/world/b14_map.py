@@ -224,6 +224,9 @@ def main(out, phase):
     C = cameras()
     import json
     json.dump(wk.MARKERS, open(os.path.join(out, "B14_markers.json"), "w"), indent=1)
+    if phase >= 2:
+        decor = {k: {kk: vv for kk, vv in v.items() if kk != "top_i"} for k, v in b14_detail.DECOR.items()}
+        json.dump(decor, open(os.path.join(out, "B14_decor.json"), "w"), indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f"Bug_Wars_Quarantine_Zone_B14_phase{phase}.blend"))
     shots = sys.argv[3].split(",") if len(sys.argv) > 3 else ["top_ortho", "aerial", "street"]
     samples = int(sys.argv[4]) if len(sys.argv) > 4 else (24 if phase < 5 else 40)

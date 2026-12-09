@@ -5,6 +5,10 @@ from wk import V, bpy
 import b14_layout as L
 
 RNG = random.Random(1414)
+# every random decoration choice per building (panes, blown lintels, parapet gaps, rebar),
+# written to B14_decor.json so the Roblox gray-box buildings match the imported meshes.
+# Recording never draws from RNG, so the meshes are unchanged.
+DECOR = {}
 T = 1.2          # wall thickness (studs)
 DOOR_W, DOOR_H = 8.0, 10.0
 WIN_W, WIN_H, SILL = 6.0, 6.0, 4.0
@@ -17,7 +21,7 @@ def _remove_prefix(prefix):
 
 
 # ---------------------------------------------------------------- walls with openings
-def wall_run(mb, col_mb, a, b, z0, h, openings, mat, glass_mb, lit_mb, M, broken_top=False, damage=0.0):
+def wall_run(mb, col_mb, a, b, z0, h, openings, mat, glass_mb, lit_mb, M, broken_top=False, damage=0.0, rec=None):
     """A straight wall from a to b (2D) between z0 and z0+h with rectangular openings.
     openings: list of (t_center, width, bottom, top, kind) where t is distance along the wall.
     Adds glass / lit panes to window openings and a simplified collision box set."""
@@ -45,15 +49,25 @@ def wall_run(mb, col_mb, a, b, z0, h, openings, mat, glass_mb, lit_mb, M, broken
         lt = top
         if broken_top and RNG.random() < damage:
             lt = z0 + ot + RNG.uniform(0, h - ot) * 0.3   # blown-out lintel
+            if rec is not None:
+                rec["lintels"].append([rec["top_i"], round(lt - z0, 3)])
+        if broken_top and rec is not None:
+            rec["top_i"] += 1
         piece(t0, t1, z0 + ot, lt)
         if kind == "window":
             c = A + u * tc
             r = RNG.random()
             if r < 0.22:
-                lit_mb.box((c.x, c.y, z0 + (ob + ot) / 2), (w - 0.2, 0.25, ot - ob - 0.2), M["lit_warm"] if RNG.random() < 0.6 else M["lit_green"], rot_z=yaw)
+                warm = RNG.random() < 0.6
+                lit_mb.box((c.x, c.y, z0 + (ob + ot) / 2), (w - 0.2, 0.25, ot - ob - 0.2), M["lit_warm"] if warm else M["lit_green"], rot_z=yaw)
+                pane = "w" if warm else "l"
             elif r < 0.65:
                 glass_mb.box((c.x, c.y, z0 + (ob + ot) / 2), (w - 0.2, 0.2, ot - ob - 0.2), M["glass"], rot_z=yaw)
-            # else: broken, left open
+                pane = "g"
+            else:
+                pane = "."   # broken, left open
+            if rec is not None:
+                rec["panes"].append(pane)
         cur = t1
     piece(cur, length, z0, top)
     # collision: whole wall minus doors
@@ -135,6 +149,7 @@ def building(M, name, c, size, floors, fh, style, enterable):
     col = wk.MeshBuilder()
     inner = wk.MeshBuilder()
     damage = {"office": 0.35, "military": 0.15, "warehouse": 0.25, "lab": 0.2, "facility": 0.1}.get(style, 0.2)
+    rec = DECOR[name] = {"panes": [], "lintels": [], "top_i": 0, "parapet": [], "rebar": []}
     # stairwell in the north-east inner corner
     sw_w, sw_d = 13.0, 24.0
     sx, sy = cx + w / 2 - T - sw_w / 2 - 0.5, cy + d / 2 - T - sw_d / 2 - 0.5
@@ -161,7 +176,7 @@ def building(M, name, c, size, floors, fh, style, enterable):
             # inset the run so corners overlap cleanly
             A = V(a); B = V(b)
             u = (B - A).normalized()
-            wall_run(shell, col, (A + u * 0.0), (B), z, fh, ops, mat, glass, lit, M, broken_top=top_floor, damage=damage)
+            wall_run(shell, col, (A + u * 0.0), (B), z, fh, ops, mat, glass, lit, M, broken_top=top_floor, damage=damage, rec=rec)
         # floor band ledge and corner pilasters
         for (a, b) in ((corners[0], corners[1]), (corners[1], corners[2]), (corners[2], corners[3]), (corners[3], corners[0])):
             A, B = V((*a, 0)), V((*b, 0))
@@ -198,12 +213,16 @@ def building(M, name, c, size, floors, fh, style, enterable):
         A, B = V((*a, 0)), V((*b, 0))
         dd = B - A
         n = max(1, int(dd.length // 8))
+        keep = ""
         for k in range(n):
             if RNG.random() < damage * 0.6:
+                keep += "0"
                 continue   # crumbled parapet
+            keep += "1"
             t0, t1 = k / n, (k + 1) / n
             p = A.lerp(B, (t0 + t1) / 2)
             shell.box((p.x, p.y, rz + 1.0), (dd.length / n + 0.05, T, 2.4), mat, rot_z=math.atan2(dd.y, dd.x))
+        rec["parapet"].append(keep)
     if enterable:
         # roof access hut over the stairwell with an open doorway to the west
         hz = rz + 0.3
@@ -220,7 +239,10 @@ def building(M, name, c, size, floors, fh, style, enterable):
         t = RNG.uniform(0.1, 0.9)
         p = {0: (cx - w / 2 + t * w, cy - d / 2), 1: (cx + w / 2, cy - d / 2 + t * d), 2: (cx - w / 2 + t * w, cy + d / 2), 3: (cx - w / 2, cy - d / 2 + t * d)}[side]
         hgt = RNG.uniform(2, 6)
-        shell.box((p[0], p[1], rz + hgt / 2), (0.35, 0.35, hgt), M["rust"], rot=(RNG.uniform(-0.3, 0.3), RNG.uniform(-0.3, 0.3), 0))
+        rx = RNG.uniform(-0.3, 0.3)
+        ry = RNG.uniform(-0.3, 0.3)
+        shell.box((p[0], p[1], rz + hgt / 2), (0.35, 0.35, hgt), M["rust"], rot=(rx, ry, 0))
+        rec["rebar"].append([round(p[0], 3), round(p[1], 3), round(hgt, 3), round(rx, 4), round(ry, 4)])
     obs = [shell.finish(f"{name}_Shell", "03_Buildings")]
     if inner.bm.faces:
         obs.append(inner.finish(f"{name}_Interior", "04_Interiors"))

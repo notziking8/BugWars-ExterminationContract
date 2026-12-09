@@ -155,13 +155,8 @@ end
 
 local function buildings(parent: Instance, D: any)
 	-- walk-in buildings ported from the Blender generator (doors, floors, stairs, roofs)
+	-- (with Blender's window panes, damage and the facility's roofworks and sign)
 	B14Buildings.build(parent, D.buildings)
-	for _, b in D.buildings do
-		if b.style == "facility" then
-			local sign = Build.part(parent, Vector3.new(b.size.X * 0.4, 9, 0.4), CFrame.new(b.pos.X, b.size.Y * 0.75, b.pos.Z + b.size.Z / 2 + 1.4), Y, Enum.Material.SmoothPlastic, { CanCollide = false })
-			Build.sign(sign, Enum.NormalId.Back, "B-14 RESEARCH FACILITY", BLACK, Y, "QUARANTINE IN EFFECT")
-		end
-	end
 end
 
 local function polylineParts(parent: Instance, pts: { Vector2 }, height: number, width: number, thick: number, rail: boolean)

@@ -5,7 +5,9 @@
 --
 -- Works in Blender's plan coordinates (x, y, z-up) like the original and converts each
 -- box on the way out: Blender (x, y, z) -> Roblox (x, z, -y), Blender yaw -> Roblox yaw.
--- Only the random decoration (blown-out lintels, crumbled parapets, glass) is left out.
+-- The random decoration (window glass and lit panes, blown-out lintels, crumbled parapet,
+-- rebar) is replayed from the rolls Blender recorded (B14Data `decor`), not re-rolled, and
+-- the main facility gets its roofworks and sign, so everything lines up with the import.
 --
 -- Also registers, per building: ground-floor walls for the bug simulation (Colliders),
 -- and doors, stairwell and floor heights for bug navigation (Nav).
@@ -31,18 +33,32 @@ local COLORS = {
 }
 local DARK = Color3.fromRGB(70, 68, 64)
 local INNER = Color3.fromRGB(140, 136, 126)
+local RUST = Color3.fromRGB(90, 58, 38)
+local STEEL = Color3.fromRGB(74, 78, 80)
+local YELLOW = Color3.fromRGB(200, 150, 26)
+local HAZARD = Color3.fromRGB(212, 162, 26)
+local PANES = {
+	g = { color = Color3.fromRGB(112, 140, 132), mat = Enum.Material.Glass, transparency = 0.55, thick = 0.2 },
+	w = { color = Color3.fromRGB(230, 156, 64), mat = Enum.Material.Neon, transparency = 0.15, thick = 0.25 },
+	l = { color = Color3.fromRGB(132, 214, 52), mat = Enum.Material.Neon, transparency = 0.15, thick = 0.25 },
+}
 
 type Opening = { t: number, w: number, bottom: number, top: number, kind: string }
 
 ---------------------------------------------------------------- output
 local parent: Instance
+-- the building being built: its recorded decoration and how far through it we are
+local deco: any = nil
+local paneI, topI = 0, 0
+local lintelAt: { [number]: number } = {}
 local function box(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Color3, yaw: number?, mat: Enum.Material?): Part
 	local cf = CFrame.new(x, z, -y) * CFrame.Angles(0, yaw or 0, 0)
 	return Build.part(parent, Vector3.new(sx, sz, sy), cf, color, mat or Enum.Material.Concrete)
 end
 
 ---------------------------------------------------------------- walls with openings
-local function wallRun(a: Vector2, b: Vector2, z0: number, h: number, openings: { Opening }, color: Color3, groundFloor: boolean)
+-- exterior: outer wall (windows get their recorded pane); topFloor: its lintels can be blown out
+local function wallRun(a: Vector2, b: Vector2, z0: number, h: number, openings: { Opening }, color: Color3, groundFloor: boolean, exterior: boolean?, topFloor: boolean?)
 	local D = b - a
 	local length = D.Magnitude
 	if length < 0.5 then
@@ -66,7 +82,26 @@ local function wallRun(a: Vector2, b: Vector2, z0: number, h: number, openings: 
 		local t0, t1 = o.t - o.w / 2, o.t + o.w / 2
 		piece(cur, t0, z0, top)
 		piece(t0, t1, z0, z0 + o.bottom)
-		piece(t0, t1, z0 + o.top, top)
+		local lintel = top
+		if topFloor then
+			local blown = lintelAt[topI]
+			topI += 1
+			if blown then
+				lintel = z0 + blown
+			end
+		end
+		piece(t0, t1, z0 + o.top, lintel)
+		if exterior and o.kind == "window" then
+			paneI += 1
+			local kind = if deco then string.sub(deco.panes, paneI, paneI) else "g"
+			local pane = PANES[kind]
+			if pane then
+				local c = a + u * o.t
+				local p = box(c.X, c.Y, z0 + (o.bottom + o.top) / 2, o.w - 0.2, pane.thick, o.top - o.bottom - 0.2, pane.color, yaw, pane.mat)
+				p.Transparency = pane.transparency
+				p.CastShadow = false
+			end
+		end
 		cur = t1
 	end
 	piece(cur, length, z0, top)
@@ -139,6 +174,33 @@ local function slab(cx: number, cy: number, w: number, d: number, z: number, hol
 	end
 end
 
+---------------------------------------------------------------- the main facility
+-- roof silo, cooling stacks, a hazard band along the front and the stencil sign
+-- (b14_detail.py facility_extras; the basement is left out: the terrain is solid there)
+local function facilityExtras(cx: number, cy: number, w: number, d: number, rz: number)
+	local function cyl(x: number, y: number, z: number, r: number, h: number, c: Color3, mat: Enum.Material)
+		return Build.cyl(parent, h, r * 2, CFrame.new(x, z, -y), c, mat)
+	end
+	local ax, ay = cx + 18, cy + 6
+	cyl(ax, ay, rz + 10, 18, 20, STEEL, Enum.Material.DiamondPlate)
+	cyl(ax, ay, rz + 20.6, 19, 1.2, YELLOW, Enum.Material.Metal)
+	cyl(ax, ay, rz + 3, 18.6, 2, HAZARD, Enum.Material.Metal)
+	for k = 0, 3 do -- legs / braces
+		local a = k * math.pi / 2 + 0.4
+		box(ax + math.cos(a) * 17, ay + math.sin(a) * 17, rz + 1, 2, 2, 2.4, RUST, nil, Enum.Material.CorrodedMetal)
+	end
+	for k = 0, 2 do
+		cyl(cx - w / 2 + 16 + k * 12, cy + d / 2 - 14, rz + 6, 3, 12, RUST, Enum.Material.CorrodedMetal)
+	end
+	local band = box(cx, cy - d / 2 - 0.75, 2, w, 0.4, 2, HAZARD, nil, Enum.Material.Metal)
+	band.CanCollide = false
+	Build.hazard(band, Enum.NormalId.Back, 1)
+	local text = "QUARANTINE ZONE B-14"
+	local board = box(cx - 30, cy - d / 2 - 1, 22, #text * 4.5 * 0.62 + 3, 0.3, 4.5 * 2.2, Color3.fromRGB(217, 168, 28), nil, Enum.Material.Fabric)
+	board.CanCollide = false
+	Build.sign(board, Enum.NormalId.Back, text, Color3.fromRGB(26, 24, 22), Color3.fromRGB(217, 168, 28))
+end
+
 ---------------------------------------------------------------- one building
 local function building(b: any)
 	-- back to Blender plan coordinates
@@ -146,6 +208,13 @@ local function building(b: any)
 	local w, d = b.size.X, b.size.Z
 	local floors, fh, style, enterable = b.floors, b.floorHeight, b.style, b.enter
 	local color = COLORS[style] or Color3.fromRGB(112, 110, 104)
+	deco, paneI, topI = b.decor, 0, 0
+	table.clear(lintelAt)
+	if deco then
+		for _, l in deco.lintels do
+			lintelAt[l[1]] = l[2]
+		end
+	end
 
 	local swW, swD = 13.0, 24.0
 	local sx, sy = cx + w / 2 - T - swW / 2 - 0.5, cy + d / 2 - T - swD / 2 - 0.5
@@ -202,7 +271,7 @@ local function building(b: any)
 				table.insert(keep, { t = length * 0.5, w = 20, bottom = 0, top = 13, kind = "door" })
 				ops = keep
 			end
-			wallRun(a, bb, z, fh, ops, color, f == 0 and enterable)
+			wallRun(a, bb, z, fh, ops, color, f == 0 and enterable, true, f == floors - 1)
 			if f == 0 then
 				local u = (bb - a).Unit
 				local out = Vector2.new(u.Y, -u.X)
@@ -248,10 +317,31 @@ local function building(b: any)
 	-- roof slab with the stair hatch, parapet, roof-access hut
 	local rz = Z0 + floors * fh
 	slab(cx, cy, w, d, rz - 0.2, if enterable then hole else nil, color)
-	for i = 1, 4 do
+	for i = 1, 4 do -- parapet in 8-stud segments, some crumbled away
 		local a, bb = corners[i], corners[i % 4 + 1]
 		local dd = bb - a
-		box((a.X + bb.X) / 2, (a.Y + bb.Y) / 2, rz + 1.0, dd.Magnitude, T, 2.4, color, math.atan2(dd.Y, dd.X))
+		local n = math.max(1, dd.Magnitude // 8)
+		local standing = if deco then deco.parapet[i] else nil
+		for k = 0, n - 1 do
+			if not standing or string.sub(standing, k + 1, k + 1) == "1" then
+				local p = a + dd * ((k + 0.5) / n)
+				box(p.X, p.Y, rz + 1.0, dd.Magnitude / n + 0.05, T, 2.4, color, math.atan2(dd.Y, dd.X))
+			end
+		end
+	end
+	if deco then -- rusted rebar sticking out of the damaged roof edge
+		for _, r in deco.rebar do
+			local x, y, hgt, tx, ty = r[1], r[2], r[3], r[4], r[5]
+			-- Blender Euler (tx, ty, 0) about its x and y axes = Roblox x and -z
+			local cf = CFrame.new(x, rz + hgt / 2, -y) * CFrame.fromAxisAngle(Vector3.zAxis, -ty) * CFrame.fromAxisAngle(Vector3.xAxis, tx)
+			Build.part(parent, Vector3.new(0.35, hgt, 0.35), cf, RUST, Enum.Material.CorrodedMetal, { CanCollide = false, CastShadow = false })
+		end
+		if paneI ~= #deco.panes then
+			warn(string.format("B14Buildings: %s built %d windows but Blender recorded %d", b.name, paneI, #deco.panes))
+		end
+	end
+	if style == "facility" then
+		facilityExtras(cx, cy, w, d, rz)
 	end
 	if enterable then
 		local hz = rz + 0.3
@@ -294,6 +384,7 @@ function B14Buildings.build(folder: Instance, list: { any })
 		parent = m
 		building(b)
 	end
+	deco = nil
 end
 
 return B14Buildings
