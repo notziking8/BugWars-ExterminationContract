@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Build = require(Shared.Build)
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
+local Ground = require(Shared.Ground)
 local Colliders = require(script.Parent.Colliders)
 
 local S = Config.S
@@ -70,6 +71,14 @@ local THEMES = {
 		clock = 23.5, ambient = Color3.fromRGB(46, 60, 40), outdoor = Color3.fromRGB(80, 110, 70),
 		atmo = Color3.fromRGB(90, 130, 70), decay = Color3.fromRGB(30, 60, 26), density = 0.34, haze = 2.0, glare = 0,
 		tint = Color3.fromRGB(230, 255, 220), bright = 1.6, skyline = true, cliffs = false, trees = true,
+	},
+	-- Quarantine Zone B-14: toxic green night under a big moon (map reference sheet)
+	b14 = {
+		ground = Enum.Material.Mud, groundColor = Color3.fromRGB(60, 54, 40),
+		road = Enum.Material.Asphalt, roadColor = Color3.fromRGB(40, 42, 40),
+		clock = 0.6, ambient = Color3.fromRGB(46, 70, 40), outdoor = Color3.fromRGB(84, 118, 70),
+		atmo = Color3.fromRGB(84, 134, 56), decay = Color3.fromRGB(26, 56, 20), density = 0.36, haze = 2.2, glare = 0,
+		tint = Color3.fromRGB(228, 255, 214), bright = 1.6, skyline = true, cliffs = false, trees = false,
 	},
 	hive = {
 		ground = Enum.Material.Mud, groundColor = Color3.fromRGB(60, 44, 26),
@@ -369,8 +378,9 @@ local function warehouse(parent: Instance, px: number, pz: number, w: number, d:
 	local cf = CFrame.new(px, h / 2, pz)
 	local body = Build.part(parent, Vector3.new(w, h, d), cf, Color3.fromRGB(R(56, 72), R(58, 70), R(56, 66)), Enum.Material.CorrodedMetal)
 	-- pitched roof
-	Build.wedge(parent, Vector3.new(w, 7, d / 2), CFrame.new(px, h + 3.5, pz - d / 4) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(44, 46, 48), Enum.Material.CorrodedMetal)
-	Build.wedge(parent, Vector3.new(w, 7, d / 2), CFrame.new(px, h + 3.5, pz + d / 4), Color3.fromRGB(44, 46, 48), Enum.Material.CorrodedMetal)
+	-- a wedge is tall at its +Z end: both halves rise to the ridge in the middle
+	Build.wedge(parent, Vector3.new(w, 7, d / 2), CFrame.new(px, h + 3.5, pz - d / 4), Color3.fromRGB(44, 46, 48), Enum.Material.CorrodedMetal)
+	Build.wedge(parent, Vector3.new(w, 7, d / 2), CFrame.new(px, h + 3.5, pz + d / 4) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(44, 46, 48), Enum.Material.CorrodedMetal)
 	-- roller door with hazard frame
 	local door = Build.part(parent, Vector3.new(w * 0.4, h * 0.55, 0.4), CFrame.new(px, h * 0.275, pz - d / 2 - 0.2), Color3.fromRGB(80, 80, 76), Enum.Material.DiamondPlate)
 	local lintel = Build.part(parent, Vector3.new(w * 0.46, 2, 0.6), CFrame.new(px, h * 0.55 + 1, pz - d / 2 - 0.3), Y, Enum.Material.Metal)
@@ -420,8 +430,8 @@ local function house(parent: Instance, px: number, pz: number, w: number, d: num
 	local wallC = Color3.fromRGB(R(100, 140), R(96, 126), R(84, 110))
 	local cf = CFrame.new(px, h / 2, pz)
 	local body = Build.part(parent, Vector3.new(w, h, d), cf, wallC, Enum.Material.Brick)
-	Build.wedge(parent, Vector3.new(w + 2, 8, d / 2 + 1), CFrame.new(px, h + 4, pz - d / 4) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(70, 46, 40), Enum.Material.Slate)
-	Build.wedge(parent, Vector3.new(w + 2, 8, d / 2 + 1), CFrame.new(px, h + 4, pz + d / 4), Color3.fromRGB(70, 46, 40), Enum.Material.Slate)
+	Build.wedge(parent, Vector3.new(w + 2, 8, d / 2 + 1), CFrame.new(px, h + 4, pz - d / 4), Color3.fromRGB(70, 46, 40), Enum.Material.Slate)
+	Build.wedge(parent, Vector3.new(w + 2, 8, d / 2 + 1), CFrame.new(px, h + 4, pz + d / 4) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(70, 46, 40), Enum.Material.Slate)
 	windows(body, Enum.NormalId.Front, math.max(2, math.floor(w / 9)), 2, GREEN, 0.2)
 	windows(body, Enum.NormalId.Back, math.max(2, math.floor(w / 9)), 2, Color3.fromRGB(255, 210, 120), 0.2)
 	vines(parent, CFrame.new(px, h, pz - d / 2 - 0.3), w, h)
@@ -704,8 +714,15 @@ end
 
 function World.build(zone: Config.ZoneInfo): Layout
 	World.clear()
+	Ground.useMap(zone.map)
 	local theme = THEMES[zone.theme] or THEMES.perimeter
 	setupLighting(theme)
+	if zone.map == "B14" then
+		map = Instance.new("Folder")
+		map.Name = "Map"
+		map.Parent = workspace
+		return require(script.Parent.WorldB14).build(map, zone, World.kit)
+	end
 
 	map = Instance.new("Folder")
 	map.Name = "Map"
@@ -938,5 +955,28 @@ function World.build(zone: Config.ZoneInfo): Layout
 		mainHivePos = mainPos,
 	}
 end
+
+-- builders shared with the hand-made maps (WorldB14)
+World.kit = {
+	windows = windows,
+	acidPool = acidPool,
+	barrel = barrel,
+	crate = crate,
+	jersey = jersey,
+	car = car,
+	streetLamp = streetLamp,
+	rock = rock,
+	pine = pine,
+	bush = bush,
+	hivePod = hivePod,
+	fence = fence,
+	watchtower = watchtower,
+	ruinedTower = ruinedTower,
+	warehouse = warehouse,
+	smokestack = smokestack,
+	tank = tank,
+	resinGrowth = resinGrowth,
+	buildSafeZone = buildSafeZone,
+}
 
 return World

@@ -46,6 +46,7 @@ function Director.loadZone(area: number, reason: string)
 	local zone = Config.getZone(area)
 	State.zone = zone
 	task.wait() -- let the loading screen land before the heavy build
+	State.set("Map", zone.map or "")
 	local layout = World.build(zone)
 	State.layout = layout
 	State.set("Area", area)

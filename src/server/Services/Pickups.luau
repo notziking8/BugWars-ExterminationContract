@@ -8,6 +8,7 @@ local Config = require(Shared.Config)
 local Models = require(Shared.Models)
 local Net = require(Shared.Net)
 local Util = require(Shared.Util)
+local Ground = require(Shared.Ground)
 local State = require(script.Parent.State)
 
 local Pickups = {}
@@ -39,8 +40,7 @@ function Pickups.clearAll()
 end
 
 function Pickups.drop(kind: string, pos: Vector3, meta: any?)
-	local lim = Config.WORLD - 6
-	pos = Vector3.new(math.clamp(pos.X, -lim, lim), 0, math.clamp(pos.Z, -lim, lim))
+	pos = Ground.clamp(pos, 6)
 	local color = nil
 	if kind == "gear" then
 		color = Config.Gear[meta.gearId].color
@@ -171,7 +171,7 @@ local function collect(P: any, pu: any)
 		PS().sendInventory(P)
 	elseif k == "gear" then
 		local p = PS().pos(P) or pu.pos
-		State.S.Gear.deploy(P, pu.gearId, Vector3.new(p.X, 0, p.Z))
+		State.S.Gear.deploy(P, pu.gearId, Vector3.new(p.X, Ground.at(p.X, p.Z), p.Z))
 	elseif k == "power" then
 		Pickups.activatePower(P, pu.powerId)
 	end

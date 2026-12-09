@@ -88,3 +88,8 @@ CATWALK = [(-98, -205), (-20, -212), (64, -205)]
 CATWALK_Z = 28.0
 
 HIVE_MINES = [(-130, 280), (-160, 20), (110, 0), (275, -262)]   # 4 Hive Mine objectives
+
+# Roblox-only: the exterminators' Settlement (safe zone hub) on a plateau just outside
+# the West Gate, joined to the gate road by a land bridge. Not part of the Blender meshes.
+SAFE_PLATEAU = ((-495, 30), 70)            # centre, radius
+SAFE_BRIDGE = ((-392, 30), (-432, 30), 14)  # from the gate to the plateau, half width

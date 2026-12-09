@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Models = require(Shared.Models)
 local Net = require(Shared.Net)
+local Util = require(Shared.Util)
 local State = require(script.Parent.State)
 
 local Gear = {}
@@ -89,7 +90,7 @@ function Gear.tick(dt: number)
 			-- orbits its owner and gasses whatever gets close
 			local op = owner and PS().pos(owner)
 			local a = g.t * 1.7
-			local centre = if op then Vector3.new(op.X, 0, op.Z) else p
+			local centre = if op then Vector3.new(op.X, op.Y - 3, op.Z) else p
 			local want = centre + Vector3.new(math.cos(a) * 2.6 * S, 2.3 * S + 3, math.sin(a) * 2.6 * S)
 			g.pos = g.pos:Lerp(want, math.min(1, 3.2 * dt))
 			g.model:PivotTo(CFrame.new(g.pos) * CFrame.Angles(0, -a, 0))
@@ -150,7 +151,7 @@ function Gear.tick(dt: number)
 		elseif g.id == "shieldgen" then
 			for _, P in PS().alive() do
 				local pp = PS().pos(P)
-				if pp and (Vector3.new(pp.X, 0, pp.Z) - p).Magnitude < 8 * S then
+				if pp and Util.dist2D(pp, p) < 8 * S and math.abs(pp.Y - p.Y) < 12 then
 					P.genShield = true
 				end
 			end

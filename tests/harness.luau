@@ -222,7 +222,7 @@ for _, cls in { "BasePart", "Part", "WedgePart", "SpawnLocation", "MeshPart", "T
 end
 
 -- terrain
-for _, m in { "FillBlock", "FillBall", "FillWedge", "Clear", "SetMaterialColor" } do
+for _, m in { "FillBlock", "FillBall", "FillWedge", "Clear", "SetMaterialColor", "WriteVoxels" } do
 	method("Terrain", m, function() end)
 end
 
@@ -417,6 +417,7 @@ function H.boot(placePath, isServer)
 		Instance = Instance,
 		Vector3 = Vector3,
 		Vector2 = roblox.Vector2,
+		Region3 = roblox.Region3,
 		CFrame = CFrame,
 		Color3 = roblox.Color3,
 		ColorSequence = roblox.ColorSequence,

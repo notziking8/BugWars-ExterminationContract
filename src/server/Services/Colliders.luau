@@ -9,6 +9,7 @@ type Circle = { kind: "circle", x: number, z: number, r: number, h: number }
 type Col = Box | Circle
 
 local all: { Col } = {}
+local xform: CFrame? = nil -- applied to everything added while set (see setTransform)
 local grid: { [number]: { Col } } = {}
 
 local function key(ix: number, iz: number): number
@@ -30,6 +31,12 @@ local function insert(c: Col, minX: number, minZ: number, maxX: number, maxZ: nu
 	end
 end
 
+-- build something in local space, then rotate/move it into place: colliders added
+-- while a transform is set are transformed by it
+function Colliders.setTransform(cf: CFrame?)
+	xform = cf
+end
+
 function Colliders.clear()
 	table.clear(all)
 	table.clear(grid)
@@ -37,6 +44,9 @@ end
 
 -- footprint of a box: CFrame (yaw only is used) and X/Z size in studs
 function Colliders.addBox(cf: CFrame, sx: number, sz: number, h: number?)
+	if xform then
+		cf = xform * cf
+	end
 	local look = cf.RightVector
 	local c: Box = {
 		kind = "box",
@@ -53,6 +63,10 @@ function Colliders.addBox(cf: CFrame, sx: number, sz: number, h: number?)
 end
 
 function Colliders.addCircle(x: number, z: number, r: number, h: number?)
+	if xform then
+		local p = xform * Vector3.new(x, 0, z)
+		x, z = p.X, p.Z
+	end
 	local c: Circle = { kind = "circle", x = x, z = z, r = r, h = h or 10 }
 	insert(c, x - r, z - r, x + r, z + r)
 end

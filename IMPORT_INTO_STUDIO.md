@@ -46,20 +46,19 @@ each clip. For now, the game moves the models in code (bobbing, lunging, dying).
 
 ## 3. Import the map (Quarantine Zone B-14)
 
-The map is in 12 section files in `Map/` (terrain, roads, buildings,
-interiors, bridges, props, vegetation, hive, hazards, markers, collision).
+Zone 1 already plays on B-14 without importing anything. The game builds it from the
+Blender map's data: terrain with toxic rivers, roads, gray-box buildings, the hive
+basin, the 4 hive mines, and the Settlement (safe zone) on a plateau outside the
+West Gate. Importing the meshes swaps in the Blender look:
 
-1. Import each `.glb` the same way (Import 3D).
-2. Drag each one into **ServerStorage > Maps > B14**, which keeps them out of the
-   running game for now.
-3. To look around it: copy the B14 folder into Workspace, then press F to
-   frame it. It is 800 × 800 studs, centered on the origin.
-
-The B-14 map is not wired into gameplay yet. The current game still builds its
-own procedural city, and B-14's spawn and hive markers
-(`src/shared/Maps/B14Markers.luau`) are ready for that next step.
-`B14_13_Collision_Meshes` should end up invisible (Transparency 1,
-CanCollide on), and everything else CanCollide off.
+1. Import each `.glb` from `Map/` with **Import 3D**. You can skip
+   `B14_01_Terrain`, `B14_12_Gameplay_Markers` and `B14_13_Collision_Meshes`:
+   the game uses Roblox terrain and its own collision instead.
+2. Drag them into **ServerStorage > Maps > B14** and keep the names
+   (`B14_03_Buildings` and so on). The game finds them by the number in the name.
+3. Press Play. Each section is moved and scaled into place automatically, so it
+   doesn't matter where the importer put it. The gray-box buildings turn invisible
+   but still do the collision, so for now the Blender interiors can't be walked into.
 
 ## 4. Publish
 

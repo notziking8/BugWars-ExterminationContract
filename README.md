@@ -44,7 +44,7 @@ A Roblox port of the Bug Wars HTML prototype (`realbugwars (2).html`), playable
 
 ## What's in the game
 All gameplay from the prototype is ported:
-- **5 story zones + Endless Quarantine**: Outer Perimeter, Infested Streets, Industrial District, Residential Blocks, The Hive.
+- **5 story zones + Endless Quarantine**: Quarantine Zone B-14 (the hand-built Blender map), Infested Streets, Industrial District, Residential Blocks, The Hive.
 - **Hive mines + C4**: plant, then defend the charge for 30s while the swarm tries to chew it off. Level every mine, breach the main hive, and kill the boss.
 - **5 bosses** with their own attacks: Broodmother (slam, egg sac, toxin spray, armoured rage), Acid Matriarch, Bulwark Prime, Wasp Empress and Hive Queen.
 - **7 bug types**: worker, spitter, bulwark (armoured front, weak rear), beetle, wasp (flying), spider and broodmother.
@@ -66,6 +66,7 @@ src/shared/            (ReplicatedStorage.Shared)
 src/server/            (ServerScriptService.Server)
   Main.server.luau     boot + frame loop
   Services/World       procedural zone builder (one theme per concept board)
+  Services/WorldB14    Zone 1: Quarantine Zone B-14 from shared/Maps/B14Data (terrain, layout, imported meshes)
   Services/Director    zone flow: play → salvage → results → next zone / retry
   Services/Bugs        bug AI + boss attacks + snapshot streaming
   Services/Hives       hive mines, main hive, C4
@@ -84,6 +85,7 @@ against Roblox's API database.
 ```
 rojo build -o build/BugWars.rbxlx
 lune run tests/server_test 400 2   # 2 bot exterminators play for 400 simulated seconds
+lune run tests/server_test 60 2 imported   # same, with stand-in imported B-14 mesh sections
 lune run tests/client_test          # builds HUD + every menu/screen, renders bugs, plays every effect
 ```
 In the server test the bots clear Zone 1 end-to-end (C4 on every mine, breach, Broodmother,

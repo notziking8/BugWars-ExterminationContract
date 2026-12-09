@@ -10,6 +10,7 @@ local Build = require(Shared.Build)
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
 local Util = require(Shared.Util)
+local Ground = require(Shared.Ground)
 local State = require(script.Parent.State)
 
 local Hazards = {}
@@ -73,20 +74,22 @@ end
 
 function Hazards.patch(pos: Vector3, radius: number, ttl: number, kind: string, friendly: boolean, owner: any?)
 	local color = if kind == "fire" then Color3.fromRGB(255, 90, 31) else Color3.fromRGB(168, 224, 42)
-	local part = Build.cyl(fx(), 0.25, radius * 2, CFrame.new(pos.X, 0.12, pos.Z), color, Enum.Material.Neon, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.35 })
+	local gy = Ground.at(pos.X, pos.Z)
+	local part = Build.cyl(fx(), 0.25, radius * 2, CFrame.new(pos.X, gy + 0.12, pos.Z), color, Enum.Material.Neon, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.35 })
 	if kind == "fire" then
 		local f = Instance.new("Fire")
 		f.Size = radius * 0.8
 		f.Heat = 4
 		f.Parent = part
 	end
-	table.insert(patches, { pos = Vector3.new(pos.X, 0, pos.Z), radius = radius, ttl = ttl, max = ttl, kind = kind, friendly = friendly, owner = owner, part = part, dps = if kind == "fire" then 11 else 9 })
+	table.insert(patches, { pos = Vector3.new(pos.X, gy, pos.Z), radius = radius, ttl = ttl, max = ttl, kind = kind, friendly = friendly, owner = owner, part = part, dps = if kind == "fire" then 11 else 9 })
 end
 
 function Hazards.gluePad(pos: Vector3)
 	local r = 3.4 * S
-	local part = Build.cyl(fx(), 0.3, r * 2, CFrame.new(pos.X, 0.14, pos.Z), Color3.fromRGB(232, 228, 184), Enum.Material.SmoothPlastic, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.25 })
-	table.insert(glue, { pos = Vector3.new(pos.X, 0, pos.Z), radius = r, ttl = 14, part = part })
+	local gy = Ground.at(pos.X, pos.Z)
+	local part = Build.cyl(fx(), 0.3, r * 2, CFrame.new(pos.X, gy + 0.14, pos.Z), Color3.fromRGB(232, 228, 184), Enum.Material.SmoothPlastic, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.25 })
+	table.insert(glue, { pos = Vector3.new(pos.X, gy, pos.Z), radius = r, ttl = 14, part = part })
 	PS().feedAll("Glue trap set")
 end
 
@@ -101,7 +104,7 @@ function Hazards.cloud(pos: Vector3, P: any?)
 			State.S.Hives.shellPing(P, h)
 		end
 	end
-	local part = Build.ball(fx(), 4 * S, CFrame.new(pos.X, 1.2 * S, pos.Z), Color3.fromRGB(124, 252, 0), Enum.Material.ForceField, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	local part = Build.ball(fx(), 4 * S, CFrame.new(pos.X, Ground.at(pos.X, pos.Z) + 1.2 * S, pos.Z), Color3.fromRGB(124, 252, 0), Enum.Material.ForceField, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
 	table.insert(clouds, { pos = pos, ttl = 5, part = part, owner = P })
 	FxRE:FireAllClients("boom", pos, Color3.fromRGB(124, 252, 0), 6 * S)
 end
@@ -122,7 +125,7 @@ local function impact(p: any, hitPlayer: any?)
 		if p.kind == "glue" then
 			Hazards.gluePad(p.pos)
 		else
-			Hazards.cloud(Vector3.new(p.pos.X, 0, p.pos.Z), p.owner)
+			Hazards.cloud(Vector3.new(p.pos.X, Ground.at(p.pos.X, p.pos.Z), p.pos.Z), p.owner)
 		end
 	else
 		if hitPlayer then
@@ -175,8 +178,9 @@ function Hazards.tick(dt: number)
 				end
 			end
 		end
-		if p.pos.Y <= 0.4 then
-			p.pos = Vector3.new(p.pos.X, 0.2, p.pos.Z)
+		local gy = Ground.at(p.pos.X, p.pos.Z)
+		if p.pos.Y <= gy + 0.4 then
+			p.pos = Vector3.new(p.pos.X, gy + 0.2, p.pos.Z)
 			if p.grav then
 				done = true
 			end
@@ -207,7 +211,7 @@ function Hazards.tick(dt: number)
 		else
 			for _, P in PS().alive() do
 				local pp = PS().pos(P)
-				if pp and pp.Y < 9 and Util.dist2D(pp, fp.pos) < fp.radius then
+				if pp and pp.Y - fp.pos.Y < 9 and Util.dist2D(pp, fp.pos) < fp.radius then
 					PS().hurt(P, fp.dps * (if P.exoFilter then 0.25 else 1) * dt)
 				end
 			end

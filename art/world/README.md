@@ -143,3 +143,17 @@ The three `EXPANSION_Gate_*` markers sit on the rim where new regions should att
 - reuse `Bug_Wars_Modular_Asset_Library.blend` and the same materials
 - go in its own `b14_layout`-style data file
 - have its own collection set (for example `R02_*`), so this map stays untouched
+
+## In the game
+
+`b14_to_luau.py` turns the map into game data: `src/shared/Maps/B14Data.luau`
+(height and material grids sampled from `b14_map.height()`, the layout, and the
+bounding box of each exported GLB section). Run it with the Blender Python after
+changing the layout or the height function:
+
+    python b14_to_luau.py out/export/sections ../../src/shared/Maps/B14Data.luau
+
+`src/server/Services/WorldB14.luau` builds zone 1 from that data. The Settlement
+plateau and land bridge west of the West Gate (`SAFE_PLATEAU`, `SAFE_BRIDGE` in
+`b14_layout.py`) exist only in the game, not in the Blender meshes.
+

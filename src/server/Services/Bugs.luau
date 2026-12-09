@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
 local Util = require(Shared.Util)
+local Ground = require(Shared.Ground)
 local State = require(script.Parent.State)
 local Colliders = require(script.Parent.Colliders)
 
@@ -38,9 +39,9 @@ function Bugs.spawn(typeId: string, pos: Vector3, isBoss: boolean?): any
 			pos = Vector3.new(L.safe.pos.X + math.cos(a) * min, 0, L.safe.pos.Z + math.sin(a) * min)
 		end
 	end
-	local lim = Config.WORLD - 8
-	pos = Vector3.new(math.clamp(pos.X, -lim, lim), 0, math.clamp(pos.Z, -lim, lim))
+	pos = Ground.clamp(pos, 8)
 	pos = Colliders.resolve(pos, 2)
+	pos = Vector3.new(pos.X, Ground.at(pos.X, pos.Z), pos.Z)
 
 	local t = Config.BugTypes[typeId]
 	local pm = Config.phaseMult(State.area)
@@ -481,7 +482,7 @@ function Bugs.tick(dt: number)
 				local ax, az = b.pos.X - L.safe.pos.X, b.pos.Z - L.safe.pos.Z
 				local pa = math.atan2(az, ax) + (rng:NextNumber() - 0.5) * 1.7
 				local pr = L.safe.r + (26 + rng:NextNumber() * 42) * S
-				b.patrol = Vector3.new(L.safe.pos.X + math.cos(pa) * pr, 0, L.safe.pos.Z + math.sin(pa) * pr)
+				b.patrol = Ground.clamp(Vector3.new(L.safe.pos.X + math.cos(pa) * pr, 0, L.safe.pos.Z + math.sin(pa) * pr), 10)
 			end
 			moveTarget = b.patrol
 		end
@@ -555,8 +556,7 @@ function Bugs.tick(dt: number)
 		if sd < smin and sd > 0.001 then
 			b.pos = Vector3.new(L.safe.pos.X + sdx / sd * smin, 0, L.safe.pos.Z + sdz / sd * smin)
 		end
-		local lim = Config.WORLD - 6
-		b.pos = Vector3.new(math.clamp(b.pos.X, -lim, lim), 0, math.clamp(b.pos.Z, -lim, lim))
+		b.pos = Ground.clamp(b.pos, 6) -- also stands it on the ground
 
 		if b.flies then
 			b.y = (2.2 + math.sin(b.wob * 0.7) * 0.8 + (if dist < 6 * S then -1.4 else 0)) * S
@@ -566,7 +566,7 @@ function Bugs.tick(dt: number)
 
 		b.atkT -= dt
 		if ppos and b.atkT <= 0 then
-			local vy = math.abs((ppos.Y - 3) - b.y)
+			local vy = math.abs((ppos.Y - 3) - (b.pos.Y + b.y))
 			if distToPlayer < b.range + b.radius * 0.5 + 0.8 * S and vy < 9 then
 				b.atkT = 1.1
 				FxRE:FireAllClients("bite", b.id)
@@ -621,7 +621,7 @@ function Bugs.sendSnapshot(dt: number)
 		buffer.writeu8(buf, off + 2, Config.BugTypeId[b.type])
 		buffer.writeu8(buf, off + 3, flags)
 		buffer.writef32(buf, off + 4, b.pos.X)
-		buffer.writef32(buf, off + 8, b.y)
+		buffer.writef32(buf, off + 8, b.pos.Y + b.y)
 		buffer.writef32(buf, off + 12, b.pos.Z)
 		local yaw = math.atan2(-b.face.X, -b.face.Z) % (math.pi * 2)
 		buffer.writeu8(buf, off + 16, math.floor(yaw / (math.pi * 2) * 255 + 0.5) % 256)

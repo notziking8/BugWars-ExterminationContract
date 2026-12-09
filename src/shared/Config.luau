@@ -113,13 +113,13 @@ Config.BossCooldown = { broodmother = 6.0, spitter = 4.5, bulwark = 7, beetle = 
 
 ---------------------------------------------------------------- zones
 Config.Zones = {
-	{ title = "Zone 1 — Outer Perimeter", theme = "perimeter", roster = { "worker" }, boss = "broodmother", bossName = "THE BROODMOTHER", hiveHp = 600, cap = 17 },
+	{ title = "Zone 1 — Quarantine Zone B-14", theme = "b14", map = "B14", roster = { "worker" }, boss = "broodmother", bossName = "THE BROODMOTHER", hiveHp = 600, cap = 17 },
 	{ title = "Zone 2 — Infested Streets", theme = "streets", roster = { "worker", "spitter" }, boss = "spitter", bossName = "THE ACID MATRIARCH", hiveHp = 850, cap = 21 },
 	{ title = "Zone 3 — Industrial District", theme = "industrial", roster = { "worker", "spitter", "bulwark" }, boss = "bulwark", bossName = "THE BULWARK PRIME", hiveHp = 1100, cap = 25 },
 	{ title = "Zone 4 — Residential Blocks", theme = "residential", roster = { "spitter", "bulwark", "beetle", "wasp" }, boss = "wasp", bossName = "THE WASP EMPRESS", hiveHp = 1400, cap = 29 },
 	{ title = "Zone 5 — The Hive", theme = "hive", roster = { "bulwark", "beetle", "wasp", "spider" }, boss = "spider", bossName = "THE HIVE QUEEN", hiveHp = 1800, cap = 34 },
 }
-Config.HivesPerZone = { 3, 3, 4, 4, 5 }
+Config.HivesPerZone = { 4, 3, 4, 4, 5 } -- B-14 has 4 hive mines
 Config.EndlessNames = { "Deep Quarantine", "Collapsed Metro", "Reactor Row", "Blacksite Labs", "The Undercity" }
 Config.EndlessThemes = { "perimeter", "streets", "industrial", "residential", "hive" }
 Config.BossOrder = { "broodmother", "spitter", "bulwark", "wasp", "spider" }
@@ -128,6 +128,7 @@ export type ZoneInfo = {
 	area: number,
 	title: string,
 	theme: string,
+	map: string?, -- hand-built map (e.g. "B14"); nil = procedural city
 	roster: { string },
 	boss: string,
 	bossName: string,
@@ -144,6 +145,7 @@ function Config.getZone(a: number): ZoneInfo
 			area = a,
 			title = z.title,
 			theme = z.theme,
+			map = z.map,
 			roster = z.roster,
 			boss = z.boss,
 			bossName = z.bossName,

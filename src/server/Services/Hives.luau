@@ -10,6 +10,7 @@ local Config = require(Shared.Config)
 local Models = require(Shared.Models)
 local Net = require(Shared.Net)
 local Util = require(Shared.Util)
+local Ground = require(Shared.Ground)
 local State = require(script.Parent.State)
 local Colliders = require(script.Parent.Colliders)
 
@@ -160,6 +161,7 @@ function Hives.build(layout: any, zone: any)
 	local perHiveHp = math.round(zone.hiveHp * 0.65 * (1 + (zone.area - 1) * 0.05))
 	for i, pos in layout.hivePositions do
 		pos = Colliders.resolve(pos, 10 * S)
+		pos = Vector3.new(pos.X, Ground.at(pos.X, pos.Z), pos.Z)
 		local m, holes = hiveMineModel(pos)
 		m.Parent = map
 		local h = {
@@ -182,6 +184,7 @@ function Hives.build(layout: any, zone: any)
 		end
 	end
 	local mpos = Colliders.resolve(layout.mainHivePos, 18 * S)
+	mpos = Vector3.new(mpos.X, Ground.at(mpos.X, mpos.Z), mpos.Z)
 	local mm = mainHiveModel(mpos)
 	mm.Parent = map
 	State.mainHive = {
@@ -273,7 +276,7 @@ function Hives.plant(P: any)
 	local dir = Util.flat(p - h.pos)
 	dir = if dir.Magnitude > 0.1 then dir.Unit else Vector3.new(0, 0, 1)
 	local cpos = h.pos + dir * (h.radius * 0.8)
-	h.c4Pos = Vector3.new(cpos.X, 0, cpos.Z)
+	h.c4Pos = Vector3.new(cpos.X, Ground.at(cpos.X, cpos.Z), cpos.Z)
 	local c4 = Models.c4(CFrame.lookAt(h.c4Pos + Vector3.new(0, 0.7, 0), h.c4Pos + Vector3.new(0, 0.7, 0) + dir))
 	c4.Parent = workspace:FindFirstChild("Map")
 	h.c4Model = c4
@@ -335,7 +338,7 @@ local function destroyHive(h: any)
 				d.Color = Color3.fromRGB(30, 30, 24)
 				d.Material = Enum.Material.Slate
 			else
-				d.CFrame = d.CFrame - Vector3.new(0, d.CFrame.Position.Y * 0.55, 0)
+				d.CFrame = d.CFrame - Vector3.new(0, (d.CFrame.Position.Y - h.pos.Y) * 0.55, 0)
 				d.Color = d.Color:Lerp(Color3.fromRGB(20, 20, 16), 0.5)
 			end
 		end

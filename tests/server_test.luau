@@ -11,9 +11,23 @@ local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 local SECONDS = tonumber(process.args[1]) or 400
 local NPLAYERS = tonumber(process.args[2]) or 2
 
+local IMPORTED = process.args[3] == "imported"
+
 local game = H.boot("build/BugWars.rbxlx", true)
 local SSS = game:GetService("ServerScriptService")
 local server = SSS:FindFirstChild("Server")
+if IMPORTED then
+	-- stand-ins for the Blender sections as Studio's importer leaves them
+	local dst = game:GetService("ServerStorage").Maps.B14
+	for _, name in { "B14_01_Terrain", "B14_03_Buildings", "B14_09_Hive_Assets", "B14_13_Collision_Meshes" } do
+		local m = roblox.Instance.new("Model")
+		m.Name = name
+		local mp = roblox.Instance.new("MeshPart")
+		mp.Name = "Mesh"
+		mp.Parent = m
+		m.Parent = dst
+	end
+end
 H.runScript(server:FindFirstChild("Main"))
 
 local function svc(name)
@@ -25,6 +39,16 @@ for _ = 1, 30 do
 	H.step(1 / 30)
 end
 local State = svc("State")
+do
+	local map = game.Workspace:FindFirstChild("Map")
+	local imported = map and map:FindFirstChild("Imported")
+	local n = if imported then #imported:GetChildren() else -1
+	print(string.format("map: %s, imported sections in use: %d, gray-box props: %s", tostring(game.ReplicatedStorage.GameState:GetAttribute("Map")), n, tostring(map and map:FindFirstChild("Props") ~= nil)))
+	if IMPORTED then
+		assert(n == 2, "expected the 2 visual sections to be imported (terrain/collision skipped)")
+		assert(not map:FindFirstChild("Props"), "gray-box props should be skipped when meshes are imported")
+	end
+end
 local PS = svc("PlayerService")
 local Config = H.require(game.ReplicatedStorage.Shared.Config)
 local Util = H.require(game.ReplicatedStorage.Shared.Util)
