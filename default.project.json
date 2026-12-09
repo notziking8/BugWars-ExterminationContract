@@ -6,6 +6,14 @@
       "$className": "ReplicatedStorage",
       "Shared": {
         "$path": "src/shared"
+      },
+      "Assets": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Enemies": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        }
       }
     },
     "ServerScriptService": {
@@ -56,6 +64,17 @@
     },
     "SoundService": {
       "$className": "SoundService"
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "Maps": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "B14": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        }
+      }
     }
   }
 }

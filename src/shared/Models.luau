@@ -328,7 +328,100 @@ Models.exoStruts = {
 -- renderer can animate them by setting Motor6D.Transform.
 export type BugRig = { model: Model, root: BasePart, legs: { Motor6D }, wings: { Motor6D }, parts: { BasePart }, colors: { Color3 } }
 
+-- Blender enemy meshes imported in Studio (File > Import 3D) and dropped into
+-- ReplicatedStorage.Assets.Enemies replace the gray-box bugs automatically.
+Models.ImportedEnemy = {
+	broodmother = "Broodmother",
+	bulwark = "AcidBrute",
+	beetle = "ArmoredBeetle",
+	spider = "HunterStalker",
+	wasp = "SwarmStinger",
+	spitter = "ToxicHiveStalker",
+}
+local BUG_LENGTH = 3.4 -- studs nose-to-tail of a gray-box bug at scale 1
+local BUG_FEET = -0.5 -- ground height relative to the bug root
+
+local function importedTemplate(typeId: string): Model?
+	local name = Models.ImportedEnemy[typeId]
+	local assets = name and game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local enemies = assets and assets:FindFirstChild("Enemies")
+	local template = enemies and enemies:FindFirstChild(name)
+	if template and template:IsA("Model") then
+		return template
+	end
+	return nil
+end
+
+local function importedBug(template: Model, typeId: string, isBoss: boolean, scale: number): BugRig
+	local m = Instance.new("Model")
+	m.Name = "Bug_" .. typeId
+	local root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.new(0.4, 0.4, 0.4)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.Parent = m
+	m.PrimaryPart = root
+
+	local mesh = template:Clone()
+	mesh.Name = "Mesh"
+	for _, d in mesh:GetDescendants() do
+		if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Humanoid") then
+			d:Destroy()
+		end
+	end
+	-- fit to the gray-box size, then stand it on the ground facing -Z like the old rig
+	local box, size = mesh:GetBoundingBox()
+	local longest = math.max(size.X, size.Z, 0.01)
+	mesh:ScaleTo(mesh:GetScale() * BUG_LENGTH / longest)
+	box, size = mesh:GetBoundingBox()
+	local rel = box:ToObjectSpace(mesh:GetPivot())
+	local yaw = math.rad((template:GetAttribute("YawDegrees") or 180) :: number)
+	local target = root.CFrame * CFrame.new(0, BUG_FEET + size.Y / 2, 0) * CFrame.Angles(0, yaw, 0)
+	mesh:PivotTo(target * rel)
+	mesh.Parent = m
+
+	local parts: { BasePart } = {}
+	for _, d in mesh:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = true
+			d.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = root
+			w.Part1 = d
+			w.Parent = d
+			table.insert(parts, d)
+		end
+	end
+	if parts[1] then
+		parts[1].Name = "Body"
+	end
+	if isBoss and parts[1] then
+		local glow = Instance.new("PointLight")
+		glow.Color = Color3.fromRGB(255, 120, 30)
+		glow.Brightness = 2
+		glow.Range = 14
+		glow.Parent = parts[1]
+	end
+	local colors = {}
+	for i, p in parts do
+		colors[i] = p.Color
+	end
+	m:ScaleTo(scale)
+	return { model = m, root = root, legs = {}, wings = {}, parts = parts, colors = colors }
+end
+
 function Models.bug(typeId: string, isBoss: boolean, scale: number): BugRig
+	local template = importedTemplate(typeId)
+	if template then
+		return importedBug(template, typeId, isBoss, scale)
+	end
 	local t = Config.BugTypes[typeId]
 	local m = Instance.new("Model")
 	m.Name = "Bug_" .. typeId

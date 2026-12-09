@@ -152,6 +152,20 @@ frames(5)
 
 -- bugs: one of every type plus a boss
 local Config = H.require(RS.Shared.Config)
+-- imported Blender meshes (as Studio's 3D importer leaves them) must replace gray-box bugs
+local enemies = RS.Assets.Enemies -- empty folder from default.project.json
+for _, name in { "SwarmStinger", "Broodmother" } do
+	local m = Instance.new("Model")
+	m.Name = name
+	for i = 1, 3 do
+		local mp = Instance.new("MeshPart")
+		mp.Name = name .. "_part" .. i
+		mp.Anchored = true
+		mp.Parent = m
+	end
+	m.Parent = enemies
+end
+
 local list = {}
 for i, id in Config.BugTypeList do
 	table.insert(list, { id = i, type = i, flags = if id == "broodmother" then 1 + 4 else (i % 3) * 2, x = i * 10, y = if id == "wasp" then 5 else 0, z = 30 })
@@ -179,6 +193,21 @@ end
 for _ = 1, 6 do
 	snap()
 	frames(4)
+end
+do
+	local imported, gray = 0, 0
+	for _, m in ws:GetDescendants() do
+		if m:IsA("Model") and m:GetAttribute("BugId") then
+			if m:FindFirstChild("Mesh") then
+				imported += 1
+				assert(m.Mesh:FindFirstChild("Body"), "imported bug has no Body part")
+			else
+				gray += 1
+			end
+		end
+	end
+	print(string.format("bugs rendered: %d imported meshes, %d gray-box", imported, gray))
+	assert(imported == 2, "expected the 2 imported enemy meshes to be used")
 end
 toClient("BugDied", 1, Vector3.new(10, 0, 30), "worker", false, 1.4)
 toClient("BugDied", 4, Vector3.new(40, 0, 30), "broodmother", true, 6)
