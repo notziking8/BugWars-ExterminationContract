@@ -1,0 +1,432 @@
+[
+ {
+  "name": "SPAWN_Player_North",
+  "kind": "player_spawn",
+  "position": [
+   -180,
+   318,
+   0.0
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Player_West",
+  "kind": "player_spawn",
+  "position": [
+   -388,
+   30,
+   0.0
+  ],
+  "yaw": -90.0
+ },
+ {
+  "name": "SPAWN_Player_South",
+  "kind": "player_spawn",
+  "position": [
+   200,
+   -326,
+   0.0
+  ],
+  "yaw": 180.0
+ },
+ {
+  "name": "SPAWN_Player_East",
+  "kind": "player_spawn",
+  "position": [
+   392,
+   -125,
+   0.34
+  ],
+  "yaw": 90.0
+ },
+ {
+  "name": "OBJ_HiveMine_1",
+  "kind": "hive_mine",
+  "position": [
+   -130,
+   280,
+   0.88
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "OBJ_HiveMine_2",
+  "kind": "hive_mine",
+  "position": [
+   -160,
+   20,
+   -5.18
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "OBJ_HiveMine_3",
+  "kind": "hive_mine",
+  "position": [
+   110,
+   0,
+   -0.54
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "OBJ_HiveMine_4",
+  "kind": "hive_mine",
+  "position": [
+   275,
+   -262,
+   -0.15
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "BOSS_Broodmother_Arena",
+  "kind": "boss_arena",
+  "position": [
+   205,
+   80,
+   -4.64
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "EXTRACT_Helipad",
+  "kind": "extraction",
+  "position": [
+   338,
+   -10,
+   8
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_1",
+  "kind": "loot",
+  "position": [
+   -275,
+   158,
+   0.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_2",
+  "kind": "loot",
+  "position": [
+   -290,
+   -58,
+   0.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_3",
+  "kind": "loot",
+  "position": [
+   -178,
+   -62,
+   28.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_4",
+  "kind": "loot",
+  "position": [
+   98,
+   -168,
+   0.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_5",
+  "kind": "loot",
+  "position": [
+   350,
+   -188,
+   42.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_6",
+  "kind": "loot",
+  "position": [
+   -33,
+   230,
+   0.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "LOOT_Container_7",
+  "kind": "loot",
+  "position": [
+   -92,
+   -60,
+   14.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Health_1",
+  "kind": "pickup_health",
+  "position": [
+   -206,
+   14,
+   0.06
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Ammo_1",
+  "kind": "pickup_ammo",
+  "position": [
+   -46,
+   -94,
+   0.05
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Health_2",
+  "kind": "pickup_health",
+  "position": [
+   164,
+   -96,
+   0
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Ammo_2",
+  "kind": "pickup_ammo",
+  "position": [
+   314,
+   -46,
+   0.15
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Health_3",
+  "kind": "pickup_health",
+  "position": [
+   -136,
+   106,
+   0
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "PICKUP_Ammo_3",
+  "kind": "pickup_ammo",
+  "position": [
+   74,
+   102,
+   0
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "DEFENSE_Position_1",
+  "kind": "defense",
+  "position": [
+   -268,
+   240,
+   28.4
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "DEFENSE_Position_2",
+  "kind": "defense",
+  "position": [
+   98,
+   -168,
+   70.4
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "DEFENSE_Position_3",
+  "kind": "defense",
+  "position": [
+   352,
+   -188,
+   56.4
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "DEFENSE_Position_4",
+  "kind": "defense",
+  "position": [
+   338,
+   -10,
+   8
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SECRET_Reward_1",
+  "kind": "secret",
+  "position": [
+   -73,
+   193,
+   -11.6
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SECRET_Reward_2",
+  "kind": "secret",
+  "position": [
+   -200,
+   -160,
+   34
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SECRET_Reward_3",
+  "kind": "secret",
+  "position": [
+   290,
+   -200,
+   14.4
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_1",
+  "kind": "enemy_spawn",
+  "position": [
+   290.0,
+   80.0,
+   -2.25
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_2",
+  "kind": "enemy_spawn",
+  "position": [
+   247.5,
+   153.61,
+   -3.03
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_3",
+  "kind": "enemy_spawn",
+  "position": [
+   162.5,
+   153.61,
+   -4.12
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_4",
+  "kind": "enemy_spawn",
+  "position": [
+   120.0,
+   80.0,
+   -1.02
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_5",
+  "kind": "enemy_spawn",
+  "position": [
+   162.5,
+   6.39,
+   -2.03
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Hive_6",
+  "kind": "enemy_spawn",
+  "position": [
+   247.5,
+   6.39,
+   -2.7
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Mine_1",
+  "kind": "enemy_spawn",
+  "position": [
+   -110,
+   300,
+   15.96
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Mine_2",
+  "kind": "enemy_spawn",
+  "position": [
+   -140,
+   40,
+   0.01
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Mine_3",
+  "kind": "enemy_spawn",
+  "position": [
+   130,
+   20,
+   -1.47
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "SPAWN_Enemy_Mine_4",
+  "kind": "enemy_spawn",
+  "position": [
+   295,
+   -242,
+   0.15
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "EXPANSION_Gate_1",
+  "kind": "expansion",
+  "position": [
+   150,
+   318,
+   8.27
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "EXPANSION_Gate_2",
+  "kind": "expansion",
+  "position": [
+   -380,
+   220,
+   -83.34
+  ],
+  "yaw": 0.0
+ },
+ {
+  "name": "EXPANSION_Gate_3",
+  "kind": "expansion",
+  "position": [
+   395,
+   120,
+   7.46
+  ],
+  "yaw": 0.0
+ }
+]

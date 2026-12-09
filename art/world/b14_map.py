@@ -233,6 +233,10 @@ def main(out, phase):
             continue
         res = (1400, 1100) if k == "top_ortho" else (1600, 900)
         res = (int(res[0] * scale), int(res[1] * scale))
+        elevation = k in ("front", "rear", "left", "right")
+        for ob in bpy.data.objects:          # the distant skyline would hide the map in elevations
+            if ob.name.startswith("Skyline_"):
+                ob.hide_render = elevation
         wk.render(C[k], os.path.join(out, f"p{phase}_{k}.png"), res=res, samples=samples)
     if "export" in shots:
         import b14_polish, b14_props

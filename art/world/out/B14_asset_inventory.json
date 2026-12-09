@@ -1,0 +1,1539 @@
+{
+ "sections": {
+  "01_Terrain": {
+   "file": "B14_01_Terrain.glb",
+   "objects": 455,
+   "triangles": 222446,
+   "max_mesh_triangles": 968
+  },
+  "02_Roads": {
+   "file": "B14_02_Roads.glb",
+   "objects": 9,
+   "triangles": 1116,
+   "max_mesh_triangles": 264
+  },
+  "03_Buildings": {
+   "file": "B14_03_Buildings.glb",
+   "objects": 50,
+   "triangles": 58214,
+   "max_mesh_triangles": 6432
+  },
+  "04_Interiors": {
+   "file": "B14_04_Interiors.glb",
+   "objects": 37,
+   "triangles": 6568,
+   "max_mesh_triangles": 540
+  },
+  "05_Bridges_and_Platforms": {
+   "file": "B14_05_Bridges_and_Platforms.glb",
+   "objects": 6,
+   "triangles": 1892,
+   "max_mesh_triangles": 1340
+  },
+  "06_Industrial_Props": {
+   "file": "B14_06_Industrial_Props.glb",
+   "objects": 86,
+   "triangles": 9624,
+   "max_mesh_triangles": 468
+  },
+  "07_Military_Props": {
+   "file": "B14_07_Military_Props.glb",
+   "objects": 107,
+   "triangles": 11536,
+   "max_mesh_triangles": 300
+  },
+  "08_Vegetation": {
+   "file": "B14_08_Vegetation.glb",
+   "objects": 202,
+   "triangles": 42000,
+   "max_mesh_triangles": 240
+  },
+  "09_Hive_Assets": {
+   "file": "B14_09_Hive_Assets.glb",
+   "objects": 50,
+   "triangles": 37812,
+   "max_mesh_triangles": 3320
+  },
+  "10_Toxic_Hazards": {
+   "file": "B14_10_Toxic_Hazards.glb",
+   "objects": 39,
+   "triangles": 3764,
+   "max_mesh_triangles": 180
+  },
+  "12_Gameplay_Markers": {
+   "file": "B14_12_Gameplay_Markers.glb",
+   "objects": 44,
+   "triangles": 588,
+   "max_mesh_triangles": 72
+  },
+  "13_Collision_Meshes": {
+   "file": "B14_13_Collision_Meshes.glb",
+   "objects": 93,
+   "triangles": 15404,
+   "max_mesh_triangles": 1020
+  }
+ },
+ "library": [
+  {
+   "name": "Wall_Solid_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    1.2,
+    14.0
+   ],
+   "triangles": 12,
+   "placed_instances": 0
+  },
+  {
+   "name": "Wall_Window_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    1.2,
+    14.0
+   ],
+   "triangles": 60,
+   "placed_instances": 0
+  },
+  {
+   "name": "Wall_Door_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    1.45,
+    14.0
+   ],
+   "triangles": 48,
+   "placed_instances": 0
+  },
+  {
+   "name": "Wall_Damaged_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    1.2,
+    14.0
+   ],
+   "triangles": 60,
+   "placed_instances": 0
+  },
+  {
+   "name": "Wall_Damaged2_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    1.2,
+    14.0
+   ],
+   "triangles": 60,
+   "placed_instances": 0
+  },
+  {
+   "name": "Column_14",
+   "category": "Architecture",
+   "dimensions_studs": [
+    2.4,
+    2.4,
+    14.0
+   ],
+   "triangles": 12,
+   "placed_instances": 0
+  },
+  {
+   "name": "Floor_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    16.0,
+    1.0
+   ],
+   "triangles": 12,
+   "placed_instances": 0
+  },
+  {
+   "name": "Roof_Edge_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.0,
+    16.0,
+    3.2
+   ],
+   "triangles": 24,
+   "placed_instances": 0
+  },
+  {
+   "name": "Stairs_Straight_14",
+   "category": "Architecture",
+   "dimensions_studs": [
+    6.0,
+    14.0,
+    14.0
+   ],
+   "triangles": 168,
+   "placed_instances": 0
+  },
+  {
+   "name": "Ramp_6",
+   "category": "Architecture",
+   "dimensions_studs": [
+    10.0,
+    27.55,
+    6.65
+   ],
+   "triangles": 12,
+   "placed_instances": 0
+  },
+  {
+   "name": "Ladder_14",
+   "category": "Architecture",
+   "dimensions_studs": [
+    2.3,
+    0.3,
+    14.0
+   ],
+   "triangles": 180,
+   "placed_instances": 0
+  },
+  {
+   "name": "Bridge_Segment_24",
+   "category": "Architecture",
+   "dimensions_studs": [
+    24.0,
+    16.0,
+    13.4
+   ],
+   "triangles": 60,
+   "placed_instances": 2
+  },
+  {
+   "name": "Catwalk_16",
+   "category": "Architecture",
+   "dimensions_studs": [
+    16.2,
+    6.0,
+    2.15
+   ],
+   "triangles": 180,
+   "placed_instances": 0
+  },
+  {
+   "name": "Railing_8",
+   "category": "Architecture",
+   "dimensions_studs": [
+    8.25,
+    0.25,
+    2.15
+   ],
+   "triangles": 60,
+   "placed_instances": 0
+  },
+  {
+   "name": "Cliff_Section_A",
+   "category": "Terrain",
+   "dimensions_studs": [
+    43.79,
+    22.98,
+    31.48
+   ],
+   "triangles": 400,
+   "placed_instances": 99
+  },
+  {
+   "name": "Cliff_Section_B",
+   "category": "Terrain",
+   "dimensions_studs": [
+    39.66,
+    22.24,
+    31.75
+   ],
+   "triangles": 480,
+   "placed_instances": 99
+  },
+  {
+   "name": "Cliff_Section_C",
+   "category": "Terrain",
+   "dimensions_studs": [
+    39.67,
+    23.16,
+    35.79
+   ],
+   "triangles": 560,
+   "placed_instances": 96
+  },
+  {
+   "name": "Rock_S_1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    4.83,
+    4.86,
+    3.52
+   ],
+   "triangles": 80,
+   "placed_instances": 0
+  },
+  {
+   "name": "Rock_S_2",
+   "category": "Terrain",
+   "dimensions_studs": [
+    5.21,
+    4.53,
+    3.92
+   ],
+   "triangles": 80,
+   "placed_instances": 0
+  },
+  {
+   "name": "Rock_M_1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    11.13,
+    10.12,
+    8.1
+   ],
+   "triangles": 80,
+   "placed_instances": 15
+  },
+  {
+   "name": "Rock_M_2",
+   "category": "Terrain",
+   "dimensions_studs": [
+    10.65,
+    9.92,
+    7.72
+   ],
+   "triangles": 80,
+   "placed_instances": 14
+  },
+  {
+   "name": "Rock_L_1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    22.07,
+    17.1,
+    15.25
+   ],
+   "triangles": 80,
+   "placed_instances": 15
+  },
+  {
+   "name": "Rock_L_2",
+   "category": "Terrain",
+   "dimensions_studs": [
+    21.39,
+    18.46,
+    15.69
+   ],
+   "triangles": 80,
+   "placed_instances": 11
+  },
+  {
+   "name": "Rubble_Pile",
+   "category": "Terrain",
+   "dimensions_studs": [
+    8.56,
+    9.21,
+    4.85
+   ],
+   "triangles": 276,
+   "placed_instances": 33
+  },
+  {
+   "name": "Grass_Clump_1",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    4.13,
+    4.64,
+    3.2
+   ],
+   "triangles": 168,
+   "placed_instances": 46
+  },
+  {
+   "name": "Grass_Clump_2",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    2.95,
+    3.83,
+    3.1
+   ],
+   "triangles": 168,
+   "placed_instances": 44
+  },
+  {
+   "name": "Vine_Hanging_1",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    5.18,
+    0.95,
+    13.68
+   ],
+   "triangles": 240,
+   "placed_instances": 38
+  },
+  {
+   "name": "Vine_Hanging_2",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    3.04,
+    0.95,
+    11.34
+   ],
+   "triangles": 240,
+   "placed_instances": 41
+  },
+  {
+   "name": "Vine_Hanging_3",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    5.81,
+    0.92,
+    13.85
+   ],
+   "triangles": 240,
+   "placed_instances": 33
+  },
+  {
+   "name": "Moss_Patch",
+   "category": "Vegetation",
+   "dimensions_studs": [
+    8.48,
+    7.46,
+    1.11
+   ],
+   "triangles": 80,
+   "placed_instances": 0
+  },
+  {
+   "name": "Toxic_Puddle_1",
+   "category": "Toxic",
+   "dimensions_studs": [
+    10.82,
+    8.4,
+    0.25
+   ],
+   "triangles": 80,
+   "placed_instances": 16
+  },
+  {
+   "name": "Toxic_Puddle_2",
+   "category": "Toxic",
+   "dimensions_studs": [
+    18.74,
+    14.26,
+    0.44
+   ],
+   "triangles": 80,
+   "placed_instances": 14
+  },
+  {
+   "name": "Pipe_Straight_16",
+   "category": "Industrial",
+   "dimensions_studs": [
+    16.0,
+    3.0,
+    3.0
+   ],
+   "triangles": 132,
+   "placed_instances": 0
+  },
+  {
+   "name": "Pipe_Elbow",
+   "category": "Industrial",
+   "dimensions_studs": [
+    7.41,
+    2.28,
+    7.41
+   ],
+   "triangles": 180,
+   "placed_instances": 6
+  },
+  {
+   "name": "Pipe_Run_24",
+   "category": "Industrial",
+   "dimensions_studs": [
+    24.0,
+    4.3,
+    6.0
+   ],
+   "triangles": 124,
+   "placed_instances": 6
+  },
+  {
+   "name": "AC_Unit",
+   "category": "Industrial",
+   "dimensions_studs": [
+    5.0,
+    3.6,
+    4.0
+   ],
+   "triangles": 116,
+   "placed_instances": 15
+  },
+  {
+   "name": "Vent_Unit",
+   "category": "Industrial",
+   "dimensions_studs": [
+    4.0,
+    7.35,
+    4.0
+   ],
+   "triangles": 68,
+   "placed_instances": 0
+  },
+  {
+   "name": "Chem_Tank_1",
+   "category": "Industrial",
+   "dimensions_studs": [
+    10.9,
+    10.24,
+    13.1
+   ],
+   "triangles": 228,
+   "placed_instances": 4
+  },
+  {
+   "name": "Chem_Tank_2",
+   "category": "Industrial",
+   "dimensions_studs": [
+    7.9,
+    7.29,
+    17.1
+   ],
+   "triangles": 228,
+   "placed_instances": 3
+  },
+  {
+   "name": "Generator",
+   "category": "Industrial",
+   "dimensions_studs": [
+    9.2,
+    4.5,
+    6.25
+   ],
+   "triangles": 80,
+   "placed_instances": 3
+  },
+  {
+   "name": "Satellite_Dish",
+   "category": "Industrial",
+   "dimensions_studs": [
+    8.0,
+    3.4,
+    11.5
+   ],
+   "triangles": 100,
+   "placed_instances": 4
+  },
+  {
+   "name": "Radio_Antenna",
+   "category": "Industrial",
+   "dimensions_studs": [
+    4.8,
+    4.8,
+    37.66
+   ],
+   "triangles": 216,
+   "placed_instances": 4
+  },
+  {
+   "name": "Machine_Press",
+   "category": "Industrial",
+   "dimensions_studs": [
+    9.0,
+    6.2,
+    7.0
+   ],
+   "triangles": 80,
+   "placed_instances": 1
+  },
+  {
+   "name": "Streetlight",
+   "category": "Industrial",
+   "dimensions_studs": [
+    4.55,
+    1.2,
+    18.05
+   ],
+   "triangles": 68,
+   "placed_instances": 36
+  },
+  {
+   "name": "Floodlight_Tower",
+   "category": "Industrial",
+   "dimensions_studs": [
+    5.0,
+    5.0,
+    24.5
+   ],
+   "triangles": 108,
+   "placed_instances": 8
+  },
+  {
+   "name": "Jersey_Barrier_1",
+   "category": "Military",
+   "dimensions_studs": [
+    10.05,
+    2.45,
+    3.6
+   ],
+   "triangles": 24,
+   "placed_instances": 16
+  },
+  {
+   "name": "Jersey_Barrier_2",
+   "category": "Military",
+   "dimensions_studs": [
+    10.05,
+    2.45,
+    3.6
+   ],
+   "triangles": 24,
+   "placed_instances": 17
+  },
+  {
+   "name": "ChainLink_Fence_16",
+   "category": "Military",
+   "dimensions_studs": [
+    16.4,
+    1.04,
+    10.9
+   ],
+   "triangles": 120,
+   "placed_instances": 6
+  },
+  {
+   "name": "Security_Gate",
+   "category": "Military",
+   "dimensions_studs": [
+    19.2,
+    1.2,
+    12.7
+   ],
+   "triangles": 60,
+   "placed_instances": 0
+  },
+  {
+   "name": "Sandbag_Wall",
+   "category": "Military",
+   "dimensions_studs": [
+    10.11,
+    1.58,
+    2.7
+   ],
+   "triangles": 168,
+   "placed_instances": 8
+  },
+  {
+   "name": "Supply_Crate_1",
+   "category": "Military",
+   "dimensions_studs": [
+    3.1,
+    3.1,
+    3.15
+   ],
+   "triangles": 36,
+   "placed_instances": 8
+  },
+  {
+   "name": "Supply_Crate_2",
+   "category": "Military",
+   "dimensions_studs": [
+    3.1,
+    3.1,
+    3.15
+   ],
+   "triangles": 36,
+   "placed_instances": 4
+  },
+  {
+   "name": "Ammo_Box",
+   "category": "Military",
+   "dimensions_studs": [
+    3.1,
+    1.7,
+    1.53
+   ],
+   "triangles": 24,
+   "placed_instances": 1
+  },
+  {
+   "name": "Shipping_Container_1",
+   "category": "Military",
+   "dimensions_studs": [
+    20.0,
+    8.12,
+    8.5
+   ],
+   "triangles": 132,
+   "placed_instances": 1
+  },
+  {
+   "name": "Shipping_Container_2",
+   "category": "Military",
+   "dimensions_studs": [
+    20.0,
+    8.12,
+    8.5
+   ],
+   "triangles": 132,
+   "placed_instances": 1
+  },
+  {
+   "name": "Warning_Sign",
+   "category": "Military",
+   "dimensions_studs": [
+    4.0,
+    0.48,
+    7.0
+   ],
+   "triangles": 36,
+   "placed_instances": 4
+  },
+  {
+   "name": "Car_Wreck_1",
+   "category": "Military",
+   "dimensions_studs": [
+    7.4,
+    14.0,
+    5.4
+   ],
+   "triangles": 212,
+   "placed_instances": 15
+  },
+  {
+   "name": "Car_Wreck_2",
+   "category": "Military",
+   "dimensions_studs": [
+    7.4,
+    14.0,
+    5.4
+   ],
+   "triangles": 224,
+   "placed_instances": 11
+  },
+  {
+   "name": "Military_Truck",
+   "category": "Military",
+   "dimensions_studs": [
+    8.8,
+    17.0,
+    8.0
+   ],
+   "triangles": 300,
+   "placed_instances": 1
+  },
+  {
+   "name": "Quarantine_Banner",
+   "category": "Military",
+   "dimensions_studs": [
+    6.26,
+    0.32,
+    10.63
+   ],
+   "triangles": 48,
+   "placed_instances": 2
+  },
+  {
+   "name": "Watchtower",
+   "category": "Military",
+   "dimensions_studs": [
+    11.5,
+    11.5,
+    29.6
+   ],
+   "triangles": 168,
+   "placed_instances": 8
+  },
+  {
+   "name": "Lab_Bench",
+   "category": "Interior",
+   "dimensions_studs": [
+    8.0,
+    3.0,
+    3.5
+   ],
+   "triangles": 124,
+   "placed_instances": 14
+  },
+  {
+   "name": "Containment_Pod",
+   "category": "Interior",
+   "dimensions_studs": [
+    4.4,
+    4.4,
+    8.7
+   ],
+   "triangles": 176,
+   "placed_instances": 7
+  },
+  {
+   "name": "Server_Rack_Wall",
+   "category": "Interior",
+   "dimensions_studs": [
+    2.1,
+    10.0,
+    8.0
+   ],
+   "triangles": 24,
+   "placed_instances": 3
+  },
+  {
+   "name": "Nest_Small",
+   "category": "Hive",
+   "dimensions_studs": [
+    22.73,
+    24.59,
+    10.47
+   ],
+   "triangles": 2040,
+   "placed_instances": 3
+  },
+  {
+   "name": "Hive_Medium",
+   "category": "Hive",
+   "dimensions_studs": [
+    42.85,
+    46.46,
+    21.42
+   ],
+   "triangles": 2280,
+   "placed_instances": 4
+  },
+  {
+   "name": "HiveMine_Large",
+   "category": "Hive",
+   "dimensions_studs": [
+    78.01,
+    72.3,
+    27.32
+   ],
+   "triangles": 2520,
+   "placed_instances": 4
+  },
+  {
+   "name": "Egg_Cluster_1",
+   "category": "Hive",
+   "dimensions_studs": [
+    4.68,
+    6.12,
+    4.19
+   ],
+   "triangles": 400,
+   "placed_instances": 4
+  },
+  {
+   "name": "Egg_Cluster_2",
+   "category": "Hive",
+   "dimensions_studs": [
+    6.02,
+    5.8,
+    4.38
+   ],
+   "triangles": 640,
+   "placed_instances": 4
+  },
+  {
+   "name": "Tendril_1",
+   "category": "Hive",
+   "dimensions_studs": [
+    18.39,
+    3.93,
+    3.34
+   ],
+   "triangles": 126,
+   "placed_instances": 5
+  },
+  {
+   "name": "Tendril_2",
+   "category": "Hive",
+   "dimensions_studs": [
+    18.66,
+    5.53,
+    3.34
+   ],
+   "triangles": 126,
+   "placed_instances": 5
+  },
+  {
+   "name": "Tendril_3",
+   "category": "Hive",
+   "dimensions_studs": [
+    18.52,
+    4.71,
+    3.34
+   ],
+   "triangles": 126,
+   "placed_instances": 4
+  },
+  {
+   "name": "Toxic_Sac",
+   "category": "Hive",
+   "dimensions_studs": [
+    6.35,
+    7.16,
+    6.13
+   ],
+   "triangles": 160,
+   "placed_instances": 0
+  },
+  {
+   "name": "Wall_Infested_16",
+   "category": "Hive",
+   "dimensions_studs": [
+    16.0,
+    3.14,
+    14.75
+   ],
+   "triangles": 572,
+   "placed_instances": 4
+  },
+  {
+   "name": "Organic_Ground",
+   "category": "Hive",
+   "dimensions_studs": [
+    20.24,
+    18.16,
+    1.33
+   ],
+   "triangles": 80,
+   "placed_instances": 12
+  },
+  {
+   "name": "Skyline_Tower_1",
+   "category": "Decor",
+   "dimensions_studs": [
+    55.98,
+    84.27,
+    214.33
+   ],
+   "triangles": 132,
+   "placed_instances": 9
+  },
+  {
+   "name": "Skyline_Tower_2",
+   "category": "Decor",
+   "dimensions_studs": [
+    53.25,
+    86.06,
+    132.98
+   ],
+   "triangles": 144,
+   "placed_instances": 9
+  },
+  {
+   "name": "Skyline_Tower_3",
+   "category": "Decor",
+   "dimensions_studs": [
+    61.36,
+    64.95,
+    320.11
+   ],
+   "triangles": 240,
+   "placed_instances": 8
+  },
+  {
+   "name": "Skyline_Tower_4",
+   "category": "Decor",
+   "dimensions_studs": [
+    54.56,
+    58.34,
+    261.81
+   ],
+   "triangles": 240,
+   "placed_instances": 8
+  },
+  {
+   "name": "Cliff_Section_A_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    44.53,
+    22.64,
+    31.22
+   ],
+   "triangles": 140,
+   "placed_instances": 0
+  },
+  {
+   "name": "Cliff_Section_B_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    38.5,
+    21.92,
+    32.25
+   ],
+   "triangles": 168,
+   "placed_instances": 0
+  },
+  {
+   "name": "Cliff_Section_C_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    39.64,
+    23.3,
+    36.17
+   ],
+   "triangles": 196,
+   "placed_instances": 0
+  },
+  {
+   "name": "HiveMine_Large_LOD1",
+   "category": "Hive",
+   "dimensions_studs": [
+    77.89,
+    72.12,
+    27.18
+   ],
+   "triangles": 882,
+   "placed_instances": 0
+  },
+  {
+   "name": "Hive_Medium_LOD1",
+   "category": "Hive",
+   "dimensions_studs": [
+    42.79,
+    46.24,
+    21.45
+   ],
+   "triangles": 797,
+   "placed_instances": 0
+  },
+  {
+   "name": "Rock_L_1_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    22.1,
+    16.98,
+    14.66
+   ],
+   "triangles": 28,
+   "placed_instances": 0
+  },
+  {
+   "name": "Rock_L_2_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    22.01,
+    17.34,
+    16.41
+   ],
+   "triangles": 28,
+   "placed_instances": 0
+  },
+  {
+   "name": "Rubble_Pile_LOD1",
+   "category": "Terrain",
+   "dimensions_studs": [
+    8.65,
+    8.72,
+    4.68
+   ],
+   "triangles": 92,
+   "placed_instances": 0
+  }
+ ],
+ "textures": {
+  "Concrete": {
+   "BaseColor": "Concrete_BaseColor.png",
+   "Roughness": "Concrete_Roughness.png",
+   "Normal": "Concrete_Normal.png"
+  },
+  "ConcreteDark": {
+   "BaseColor": "ConcreteDark_BaseColor.png",
+   "Roughness": "ConcreteDark_Roughness.png",
+   "Normal": "ConcreteDark_Normal.png"
+  },
+  "ConcreteLight": {
+   "BaseColor": "ConcreteLight_BaseColor.png",
+   "Roughness": "ConcreteLight_Roughness.png",
+   "Normal": "ConcreteLight_Normal.png"
+  },
+  "Asphalt": {
+   "BaseColor": "Asphalt_BaseColor.png",
+   "Roughness": "Asphalt_Roughness.png",
+   "Normal": "Asphalt_Normal.png"
+  },
+  "Ground": {
+   "BaseColor": "Ground_BaseColor.png",
+   "Roughness": "Ground_Roughness.png",
+   "Normal": "Ground_Normal.png"
+  },
+  "Rock": {
+   "BaseColor": "Rock_BaseColor.png",
+   "Roughness": "Rock_Roughness.png",
+   "Normal": "Rock_Normal.png"
+  },
+  "RustSteel": {
+   "BaseColor": "RustSteel_BaseColor.png",
+   "Roughness": "RustSteel_Roughness.png",
+   "Normal": "RustSteel_Normal.png"
+  },
+  "ScratchedSteel": {
+   "BaseColor": "ScratchedSteel_BaseColor.png",
+   "Roughness": "ScratchedSteel_Roughness.png",
+   "Normal": "ScratchedSteel_Normal.png"
+  },
+  "YellowPaint": {
+   "BaseColor": "YellowPaint_BaseColor.png",
+   "Roughness": "YellowPaint_Roughness.png",
+   "Normal": "YellowPaint_Normal.png"
+  },
+  "Hazard": {
+   "BaseColor": "Hazard_BaseColor.png",
+   "Roughness": "Hazard_Roughness.png",
+   "Normal": "Hazard_Normal.png"
+  },
+  "Moss": {
+   "BaseColor": "Moss_BaseColor.png",
+   "Roughness": "Moss_Roughness.png",
+   "Normal": "Moss_Normal.png"
+  },
+  "HiveOrganic": {
+   "BaseColor": "HiveOrganic_BaseColor.png",
+   "Roughness": "HiveOrganic_Roughness.png",
+   "Normal": "HiveOrganic_Normal.png"
+  },
+  "HiveRoot": {
+   "BaseColor": "HiveRoot_BaseColor.png",
+   "Roughness": "HiveRoot_Roughness.png",
+   "Normal": "HiveRoot_Normal.png"
+  },
+  "MilitaryOlive": {
+   "BaseColor": "MilitaryOlive_BaseColor.png",
+   "Roughness": "MilitaryOlive_Roughness.png",
+   "Normal": "MilitaryOlive_Normal.png"
+  }
+ },
+ "markers": [
+  {
+   "name": "SPAWN_Player_North",
+   "kind": "player_spawn",
+   "position": [
+    -180,
+    318,
+    0.0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Player_West",
+   "kind": "player_spawn",
+   "position": [
+    -388,
+    30,
+    0.0
+   ],
+   "yaw": -90.0
+  },
+  {
+   "name": "SPAWN_Player_South",
+   "kind": "player_spawn",
+   "position": [
+    200,
+    -326,
+    0.0
+   ],
+   "yaw": 180.0
+  },
+  {
+   "name": "SPAWN_Player_East",
+   "kind": "player_spawn",
+   "position": [
+    392,
+    -125,
+    0.34
+   ],
+   "yaw": 90.0
+  },
+  {
+   "name": "OBJ_HiveMine_1",
+   "kind": "hive_mine",
+   "position": [
+    -130,
+    280,
+    0.88
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "OBJ_HiveMine_2",
+   "kind": "hive_mine",
+   "position": [
+    -160,
+    20,
+    -5.18
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "OBJ_HiveMine_3",
+   "kind": "hive_mine",
+   "position": [
+    110,
+    0,
+    -0.54
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "OBJ_HiveMine_4",
+   "kind": "hive_mine",
+   "position": [
+    275,
+    -262,
+    -0.15
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "BOSS_Broodmother_Arena",
+   "kind": "boss_arena",
+   "position": [
+    205,
+    80,
+    -4.64
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "EXTRACT_Helipad",
+   "kind": "extraction",
+   "position": [
+    338,
+    -10,
+    8
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_1",
+   "kind": "loot",
+   "position": [
+    -275,
+    158,
+    0.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_2",
+   "kind": "loot",
+   "position": [
+    -290,
+    -58,
+    0.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_3",
+   "kind": "loot",
+   "position": [
+    -178,
+    -62,
+    28.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_4",
+   "kind": "loot",
+   "position": [
+    98,
+    -168,
+    0.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_5",
+   "kind": "loot",
+   "position": [
+    350,
+    -188,
+    42.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_6",
+   "kind": "loot",
+   "position": [
+    -33,
+    230,
+    0.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "LOOT_Container_7",
+   "kind": "loot",
+   "position": [
+    -92,
+    -60,
+    14.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Health_1",
+   "kind": "pickup_health",
+   "position": [
+    -206,
+    14,
+    0.06
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Ammo_1",
+   "kind": "pickup_ammo",
+   "position": [
+    -46,
+    -94,
+    0.05
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Health_2",
+   "kind": "pickup_health",
+   "position": [
+    164,
+    -96,
+    0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Ammo_2",
+   "kind": "pickup_ammo",
+   "position": [
+    314,
+    -46,
+    0.15
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Health_3",
+   "kind": "pickup_health",
+   "position": [
+    -136,
+    106,
+    0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "PICKUP_Ammo_3",
+   "kind": "pickup_ammo",
+   "position": [
+    74,
+    102,
+    0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "DEFENSE_Position_1",
+   "kind": "defense",
+   "position": [
+    -268,
+    240,
+    28.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "DEFENSE_Position_2",
+   "kind": "defense",
+   "position": [
+    98,
+    -168,
+    70.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "DEFENSE_Position_3",
+   "kind": "defense",
+   "position": [
+    352,
+    -188,
+    56.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "DEFENSE_Position_4",
+   "kind": "defense",
+   "position": [
+    338,
+    -10,
+    8
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SECRET_Reward_1",
+   "kind": "secret",
+   "position": [
+    -73,
+    193,
+    -11.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SECRET_Reward_2",
+   "kind": "secret",
+   "position": [
+    -200,
+    -160,
+    34
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SECRET_Reward_3",
+   "kind": "secret",
+   "position": [
+    290,
+    -200,
+    14.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_1",
+   "kind": "enemy_spawn",
+   "position": [
+    290.0,
+    80.0,
+    -2.25
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_2",
+   "kind": "enemy_spawn",
+   "position": [
+    247.5,
+    153.61,
+    -3.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_3",
+   "kind": "enemy_spawn",
+   "position": [
+    162.5,
+    153.61,
+    -4.12
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_4",
+   "kind": "enemy_spawn",
+   "position": [
+    120.0,
+    80.0,
+    -1.02
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_5",
+   "kind": "enemy_spawn",
+   "position": [
+    162.5,
+    6.39,
+    -2.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Hive_6",
+   "kind": "enemy_spawn",
+   "position": [
+    247.5,
+    6.39,
+    -2.7
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Mine_1",
+   "kind": "enemy_spawn",
+   "position": [
+    -110,
+    300,
+    15.96
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Mine_2",
+   "kind": "enemy_spawn",
+   "position": [
+    -140,
+    40,
+    0.01
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Mine_3",
+   "kind": "enemy_spawn",
+   "position": [
+    130,
+    20,
+    -1.47
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "SPAWN_Enemy_Mine_4",
+   "kind": "enemy_spawn",
+   "position": [
+    295,
+    -242,
+    0.15
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "EXPANSION_Gate_1",
+   "kind": "expansion",
+   "position": [
+    150,
+    318,
+    8.27
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "EXPANSION_Gate_2",
+   "kind": "expansion",
+   "position": [
+    -380,
+    220,
+    -83.34
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "EXPANSION_Gate_3",
+   "kind": "expansion",
+   "position": [
+    395,
+    120,
+    7.46
+   ],
+   "yaw": 0.0
+  }
+ ]
+}
