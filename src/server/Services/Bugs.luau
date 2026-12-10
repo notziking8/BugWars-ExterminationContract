@@ -16,7 +16,7 @@ local Nav = require(script.Parent.Nav)
 local Bugs = {}
 local S = Config.S
 local rng = Util.rng
-local VIS = 1.4 -- model scale multiplier (keeps bugs readable next to a 5-stud exterminator)
+local VIS = Config.BugScale -- model scale multiplier (see Config.BugScale)
 
 local BugSnapRE = Net.get("BugSnap")
 local BugDiedRE = Net.get("BugDied")

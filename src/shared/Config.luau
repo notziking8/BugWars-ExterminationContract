@@ -92,6 +92,11 @@ function Config.isMagWeapon(w: Weapon): boolean
 end
 
 ---------------------------------------------------------------- bugs
+-- how big the bugs are drawn (and how much room they take up) next to a 5-stud player:
+-- 1 = the prototype's size. A worker at 2 is about 7 studs nose to tail. Raise it for
+-- bigger bugs; past about 2.4 the biggest bosses stop getting bigger.
+Config.BugScale = 2.0
+
 Config.BugTypes = {
 	worker = { name = "Mutant Worker", hp = 34, dmg = 8, speed = 5.6, size = 1.0, color = Color3.fromHex("6a5730"), range = 1.8, coin = 1, family = "ant", lunge = true },
 	spitter = { name = "Acid Spitter", hp = 62, dmg = 11, speed = 4.4, size = 1.2, color = Color3.fromHex("6b5f2a"), range = 2.2, coin = 3, family = "ant", ranged = true, shootRange = 19, standoff = 11 },
