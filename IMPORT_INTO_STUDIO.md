@@ -5,7 +5,8 @@ Takes about 10 minutes. You need Roblox Studio, and the kit
 
 ## 1. Open the game
 
-Open `BugWars.rbxlx` in Studio (File > Open from File). It already holds all
+Extract the zip first (right-click > Extract All): Studio can't open files from
+inside a zip. Then open `BugWars.rbxlx` in Studio (File > Open from File). It already holds all
 the game code, lighting and the folders below. Press **Play** to check it runs:
 you get the gray-box version of the game.
 
